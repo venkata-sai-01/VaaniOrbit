@@ -20,3 +20,7 @@ Keep capture optional and visible. Never add arbitrary shell commands, silent ba
 Run `node test_inference.js` to check the bundled neural network with held-out phrases. Run `python train.py` in an isolated environment with scikit-learn 1.8.0 to regenerate model.js. Changes to the model must also update the exported weights in the Android source and pass the Java tests. Report false positives and incomplete phrases, especially in multilingual commands.
 
 The desktop browser suite mocks external launches. The separate practical input test types into a disposable Tk window, identifies Practice by OCR, clicks it and checks for Complete. Run it only in an isolated Linux virtual display with Tesseract, Tk, Xvfb, xauth and requirements.txt installed, using `xvfb-run -a python test_vision.py --isolated`. Never run it against a live personal desktop.
+
+## 0.4 test additions
+
+Use `python test_core.py` and `node test_jobs.js` for local planner, history and match checks. Run `python test_browser.py` after installing Playwright Chromium. It runs the same helper code as the extension against a synthetic form. Test the popup in Chrome separately. To run real local vision checks, install Pillow, start Ollama with qwen2.5vl:3b downloaded and run `python test_local_model.py`. Only generated red and blue fixtures are processed. Manual GitHub workflow runs also run this optional check.

@@ -1,9 +1,31 @@
-VaaniOrbit desktop 0.3
-Extract all files. Open a terminal in this folder. Use Python 3.10 or newer.
-Windows        py -3 orbit.py
-macOS/Linux    python3 orbit.py
+VaaniOrbit 0.4 | Desktop
 
-Try "note buy coffee then read note" and select Preview, then Run routine.
-Stop cancels upcoming steps. Close the launcher with Ctrl+C in the terminal.
-Read README.md before enabling the optional mouse, keyboard and OCR features.
-https://github.com/venkata-sai-01/VaaniOrbit
+1. Extract this ZIP. Keep the files together. Install Python 3.10 or newer.
+2. Open PowerShell or a terminal in this folder.
+   Windows         py -3 orbit.py
+   macOS / Linux   python3 orbit.py
+3. Open the printed address if your browser does not open automatically.
+4. Select "Note Buy coffee then read note" and Preview. Choose Run routine.
+   Stop or Esc in the browser clears pending actions. Ctrl+C closes the launcher.
+
+Optional screen guide
+Install Ollama from https://ollama.com/download and start it. In another terminal run
+    ollama pull qwen2.5vl:3b
+Choose a non-sensitive window with Choose a screen. Ask "What changed?" and select
+Analyze once. Watch changes samples the selected video. Keep the browser tab active.
+Do not share credentials, private messages or payment screens.
+
+Optional desktop input
+Install Tesseract with English data. Verify tesseract --version in your terminal.
+Windows
+    py -3 -m pip install -r requirements.txt
+    py -3 orbit.py --control
+macOS / Linux
+    python3 -m pip install -r requirements.txt
+    python3 orbit.py --control
+A virtual environment is recommended. Read README.md for precautions and limitations.
+
+Job workflow
+Try "Find BCA 2027 jobs in Bengaluru", then review the query. Paste a listing in
+Job review and enter only skills you can verify. The separate browser extension is
+available at https://github.com/venkata-sai-01/VaaniOrbit

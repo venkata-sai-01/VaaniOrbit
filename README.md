@@ -1,4 +1,4 @@
-# VaaniOrbit  ·  0.3
+# VaaniOrbit  ·  0.4
 
 **Say what you need. Check the plan. Let a routine run.**
 
@@ -7,11 +7,25 @@
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.3.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.3.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51337523188) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.4.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.4.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51341384773) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.4.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.4.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
 ![VaaniOrbit command studio with a two-step plan](preview.png)
 
 Try **“Note buy coffee then read note”**. Select **Preview**, check both steps and choose **Run routine**. You can also run each step separately. The desktop planner handles up to five actions connected by “then”, “తర్వాత” or “फिर”.
+
+## New in 0.4
+
+- Ask a local vision model about the selected window. Review its suggested actions and inspect a marker in the preview.
+- Keep listening for a revised command or say “Stop”. New commands replace the remaining plan. Audio recognition depends on the speech provider.
+- Try a BCA job search and prepare a draft locally. A separate Chrome extension fills reviewed contact fields.
+- Android adds **Show controls**, **Pause controls** and **Search for**.
+- [Setup and data flow](GUIDE.md) · [Implementation map](ARCHITECTURE.md) · [Contributor guide](CONTRIBUTING.md)
+
+## What was tested
+
+[All six verification jobs passed](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51341384773). The CI run exercised the Android APK build, browser UI on Windows, macOS and Linux, real input on an isolated Linux display, and a local Ollama model. In a two-image CPU check Qwen identified a red rectangle in 50.52 seconds and a blue one in 45.75 seconds. It returned markers even when asked to omit them. The markers cannot click anything. This small test does not establish real-time response or performance on complex screens.
+
+Desktop application launches were simulated in browser UI tests. The contact-fill script ran against a synthetic form. Real employer portals, the full extension popup, microphone accuracy and physical phones still need testing.
 
 ## Desktop
 
@@ -53,7 +67,8 @@ Start in a disposable test session without private content. Install Tesseract OC
 2. Install only a build you trust. Revoke temporary installer permissions afterwards. Choose English, తెలుగు or हिन्दी.
 3. Review the access notice before enabling VaaniOrbit under Settings → Accessibility → Installed apps. This service can read accessible text and act in other apps. See [Android guidance](https://support.google.com/android/answer/12623953).
 4. Return to the practice screen. In English say **Tap Practice** with the floating Speak button, then tap **Run**. Check for “Tap worked”. Try **Show my folders**, **Go back**, **హోమ్** or **वापस** with the matching speech language.
-5. Disable the service in Accessibility when finished. Android handles one confirmed action at a time. “Type” replaces the focused field. Avoid sensitive screens.
+5. Try **Show controls** for up to six accessible labels. **Pause controls** hides Speak until Resume. **Search for** opens a confirmed Google query.
+6. Disable the service in Accessibility when finished. Android handles one confirmed action at a time. “Type” replaces the focused field. Avoid sensitive screens.
 
 ## How the model works
 
@@ -74,10 +89,25 @@ flowchart TD
     G --> J
 ```
 
-No paid API key is required. This is bounded automation with on-demand OCR. The model cannot reason about arbitrary screenshots, operate unattended across arbitrary applications or learn from private sessions.
+No paid API key is required. The intent network handles short phrases without Ollama. The optional image model provides advice and proposed steps. VaaniOrbit does not run arbitrary model-generated code, act on screen instructions or operate unattended across arbitrary apps.
+
+## Local screen guide
+
+Start [Ollama](https://ollama.com/download), run `ollama pull qwen2.5vl:3b` and keep the service running on the default loopback port. Launch VaaniOrbit with Python. Choose a non-sensitive window. Use **Analyze once** or **Watch changes**. A marker is visual advice inside the video. It never clicks a coordinate. **Plan from text** sends only your question. Click **Review suggested plan** to replace your current plan, then decide what to run.
+
+For opt-in local history, start `python orbit.py --history`. This stores up to 100 action categories and timestamps in the current user’s home folder. The history panel shows the most recent 20. See GUIDE.md for details.
+
+## Job review and browser extension
+
+1. Try “Open Chrome, search for BCA 2027 fresher jobs in Bengaluru and prepare my application”. Inspect the search terms first. The search opens in your default browser. Choose a listing yourself.
+2. Paste its text in **Job review** and enter skills from your résumé. Use **Compare and draft**. Set the minimum salary with “Only consider jobs above ₹4.5 LPA”. This sets an inclusive minimum. Check unknown and borderline salaries yourself.
+3. For on-page assistance, extract the separate browser ZIP. In Chrome open the extensions manager, enable Developer mode, select **Load unpacked** and choose the folder containing manifest.json. Review the source first.
+4. On an HTTPS listing, open the extension and enter your skills and role. Click **Read this listing and draft**. Copy the draft before leaving. On a trusted employer form, enter your name, email or phone, inspect the displayed domain and values, and choose **Fill selected empty fields**. Even without submission, a site can see and autosave filled values. Review the result yourself.
+5. The helper does not log in, upload documents, submit forms, verify employer identity or confirm application status. The popup loses entered information when closed. Disable or remove the extension when finished.
+
 
 ## Testing and contributions
 
 [Workflow runs](https://github.com/venkata-sai-01/VaaniOrbit/actions) · [Beginner tasks](https://github.com/venkata-sai-01/VaaniOrbit/issues) · [Testing guide](CONTRIBUTING.md)
 
-VaaniOrbit was formerly VoicePilot. Older files with that name are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.
+VaaniOrbit was formerly VoicePilot. Files with that name and 0.3 packages are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.
