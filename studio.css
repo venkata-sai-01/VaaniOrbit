@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 32% 38%,#edf6ff,transparent 44%),#f8f9fb;color:#17202f;font:15px/1.5 system-ui,sans-serif}
+header,footer,nav,.row,.controls,#quick,.tabs,form,strong,.tag{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header,main,footer{max-width:1340px;margin:auto;padding:20px 5%}
+strong{font-size:21px;letter-spacing:-.9px}.logo{background:#17202f;color:white;font:700 31px/36px system-ui;border-radius:12px;width:36px;text-align:center}
+button,a,select,input,textarea{font:inherit;color:inherit}
+button,a,select,.file{cursor:pointer;font-weight:550;font-size:14px;border:0;background:transparent;border-radius:30px;padding:9px 13px;text-decoration:none}
+button:hover,a:hover,select:hover,.file:hover{background:#e5eaf0}button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #579cf7}
+#movie,#quick button,.controls,#dock,.tag{background:#ffffffc9;border:1px solid #e0e6ef}
+main{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:5%;min-height:calc(100vh - 150px)}
+.stage{text-align:center;min-width:0}.tag,.controls{width:fit-content;margin:auto;border-radius:32px}
+.tag{font-size:12px;padding:6px 13px;gap:7px}.tag b{width:7px;height:7px;background:#139673;border-radius:9px}
+#orb{margin:auto;width:clamp(175px,30vh,310px);aspect-ratio:1}canvas{width:100%;height:100%;filter:drop-shadow(0 15px 19px #60acff35)}
+h1,h2{font-weight:580;letter-spacing:-.05em;margin:0}h1{font-size:clamp(30px,3vw,48px)}h2{font-size:25px}
+p,small,footer{color:#556274}#state{margin:7px 0 20px;min-height:24px;overflow-wrap:anywhere}
+#quick,footer{justify-content:center;flex-wrap:wrap;gap:6px}#quick button{font-size:13px}
+#dock{padding:9px;margin:20px auto 16px;border-radius:38px;box-shadow:0 10px 34px #244c8612;background:white}
+#dock input{background:none;border:none;font-size:17px;padding:4px;margin:0;min-width:0}
+#mic,#preview{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0}#mic{background:#e7f2ff;color:#1367cc}#mic.live,#halt{background:#fff0ef;color:#b92521}#mic svg{width:23px}#preview{font-size:26px}
+.primary,#preview{background:#18212f;color:white}.primary:hover,#preview:hover{background:#264c85}
+.controls{padding:4px;gap:2px}small{display:block;margin:14px auto;font-size:12px}
+aside,dialog{background:white;border:1px solid #e5e8ed;border-radius:26px;box-shadow:0 10px 50px #293b5510;padding:26px;min-width:0}
+.tabs{gap:1px;overflow:auto;margin:16px 0;background:#f3f5f8;border-radius:13px;padding:4px}
+.tabs button{font-size:13px;white-space:nowrap;flex:auto;color:#536071;padding:8px}
+.tabs .active{color:#17202f;background:white;border-radius:10px;box-shadow:0 2px 5px #0001}
+label{display:block;font-size:14px;font-weight:560;margin:7px 0}
+input:not([type=checkbox]),textarea{border:1px solid #dae1e9;background:#fafbfd;padding:12px;border-radius:13px;width:100%;margin:0 0 8px;resize:vertical}
+#minimum{width:90px;margin:5px 0}.file,#sample{color:#1762b4;font-size:13px;padding:6px 0}.file input[type=file]{display:block;font-size:12px;padding:7px;margin:4px 0 0}
+#compare,#run{width:100%;padding:12px}output{white-space:pre-line;display:block;font-size:14px;overflow-wrap:anywhere;margin-top:10px}
+#plan{background:#ecf5ff;padding:12px;border-radius:16px;margin-top:12px}ol{margin:0 0 10px;padding-left:22px;overflow-wrap:anywhere}
+#feed{position:relative;margin-top:14px}video{width:100%;display:block;border-radius:15px}#mark{pointer-events:none;position:absolute;width:32px;height:32px;border:3px solid #ffb324;transform:translate(-50%,-50%);border-radius:50%}
+dialog{width:min(480px,95vw);color:inherit}dialog::backdrop{background:#0c1c33a8}#demo{width:min(960px,95vw)}#film{background:#121a27;aspect-ratio:16/9;margin-top:18px}button.close:not(.primary){float:right}
+[hidden]{display:none!important}
+@media(max-width:900px){main{display:block;max-width:650px;padding:8px 4%}aside{padding:18px}header{padding:15px 4%}nav{gap:2px}nav a{display:none}strong{font-size:18px;gap:6px}#orb{width:170px}#quick button,footer a{padding:7px;font-size:12px}#dock{margin:13px auto}#state{margin-bottom:12px}#movie{font-size:12px}#options{padding:8px}.tabs button{font-size:12px}#quick{gap:4px}}

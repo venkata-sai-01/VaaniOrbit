@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaaniOrbit · Voice workspace</title>
+<meta name="description" content="Plan by voice, compare a job listing and draft a document in your browser. Try a recorded walkthrough or get the desktop and Android apps.">
+<link rel="stylesheet" href="studio.css">
+</head><body>
+<header><strong><i class="logo">∿</i> VaaniOrbit</strong><nav><button id="movie">▷ &nbsp; Demo video</button><a href="https://github.com/venkata-sai-01/VaaniOrbit">GitHub ↗</a><button id="options" aria-label="Settings">⚙</button></nav></header>
+<main>
+<section class="stage">
+<div class="tag"><b></b> Browser session</div>
+<div id="orb"><canvas width="580" height="580" aria-hidden="true"></canvas></div>
+<h1 id="title">What’s on your mind?</h1>
+<p id="state" role="status">Speak or type a task. You review every plan.</p>
+<div id="quick"><button data-cmd="Compare this job then draft application">Compare a job</button><button data-cmd="Note Prepare my portfolio then read note">Take a note</button><button data-cmd="Search BCA 2027 fresher jobs in Bengaluru">Search jobs</button></div>
+<form id="dock"><button type="button" id="mic" aria-label="Start voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg></button><input id="cmd" maxlength="400" aria-label="Command" placeholder="Ask VaaniOrbit…" autocomplete="off"><button id="preview" aria-label="Preview command">↑</button></form>
+<div class="controls"><select id="language" aria-label="Language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option></select><button id="pause" disabled>Ⅱ Pause</button><button id="halt">■ Stop</button></div>
+<small>Voice may use your browser’s speech service. No desktop control on this site.</small>
+</section>
+<aside>
+<div class="row"><h2>Workspace</h2><button id="clear">Clear</button></div>
+<div id="plan" hidden><ol id="steps"></ol><button id="run" class="primary">Run plan</button></div>
+<div class="tabs"><button data-tab="jobs" class="active">Job match</button><button data-tab="notes">Document</button><button data-tab="screen">Screen</button><button data-tab="recent">History</button></div>
+<section id="jobs">
+<div class="row"><label for="listing">Job description</label><button id="sample">Try an example</button></div>
+<textarea id="listing" rows="5" maxlength="40000" placeholder="Paste a Bengaluru job listing or load the fictional example"></textarea>
+<label for="skills">Verified skills</label><input id="skills" placeholder="Python, SQL" maxlength="500">
+<div class="row"><label for="minimum">Minimum salary · ₹ LPA</label><input type="number" id="minimum" min="0" max="99" step=".1" value="4.5"></div>
+<label class="file">Import skills from a TXT résumé <input id="resume" type="file" accept=".txt,text/plain"></label>
+<button class="primary" id="compare">Compare &amp; draft →</button><output id="result"></output>
+</section>
+<section id="notes" hidden><label for="note">Editable document</label><textarea id="note" rows="11" maxlength="40000" placeholder="Dictate a note or draft a job application"></textarea>
+<div class="row"><button id="read">Read aloud</button><button class="primary" id="save">Save .txt</button></div><p>Review the draft before sharing it. This site never submits applications.</p></section>
+<section id="screen" hidden><button id="share" class="primary">Choose a screen or window</button><div id="feed"><video id="stream" muted autoplay playsinline></video><span id="mark" hidden></span></div><p id="frames">Tap the preview to mark a detail. Only your browser sees the stream. Install the desktop app for model advice.</p></section>
+<section id="recent" hidden><p>Completed steps in this tab</p><ol id="log"></ol><button id="repeat">Preview last command</button><p>Schedule a one-time reminder while the tab stays open.</p><input type="time" id="at" aria-label="Reminder time"><button id="remind">Remind me to revisit this command</button></section>
+</aside>
+</main>
+<footer><a href="https://github.com/venkata-sai-01/VaaniOrbit#desktop">Desktop app ↗</a><a href="https://github.com/venkata-sai-01/VaaniOrbit#android">Android app ↗</a><a href="https://github.com/venkata-sai-01/VaaniOrbit/blob/main/GUIDE.md">Setup guide ↗</a></footer>
+<dialog id="settings"><button class="close">Close</button><h2>Voice settings</h2><label>Optional wake phrase<input id="wake" maxlength="35" placeholder="Hey Orbit"></label><p>Start the microphone first. Commands must begin with your phrase. Stop always works during recognition.</p><label><input type="checkbox" id="continuous"> Keep listening until stopped or the service ends</label><label><input type="checkbox" id="feedback"> Speak task updates</label><label><input type="checkbox" id="remember"> Remember voice settings on this browser</label><p>Try “గమనిక రేపు చదవాలి”, “खोजो बेंगलुरु” or “note Read an article”. Join English steps with “then”.</p><button class="primary close">Done</button></dialog>
+<dialog id="demo"><button class="close">Close</button><h2>From a listing to a draft</h2><video controls playsinline preload="none" id="film" src="walkthrough.mp4"></video><p>Silent recording with fictional data. Load the example, review the two steps, run the comparison and check the editable draft.</p></dialog>
+<script src="jobs.js"></script><script src="model.js"></script><script src="web.js"></script></body></html>
