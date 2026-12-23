@@ -36,6 +36,16 @@ class Tests(unittest.TestCase):
             self.assertRaises(Halt,self.runner.run,parse('click practice'))
         self.desktop.click.assert_not_called()
 
+    def test_transient_ocr(self):
+        self.read.side_effect=[self.target,self.target+[('caret',1,1)],self.target,[('Complete',10,10)]]
+        self.runner.run(parse('click practice'))
+        self.desktop.click.assert_called_once()
+
+    def test_persistent_change(self):
+        self.read.side_effect=[self.target]+[self.target+[('changed',1,1)]]*4
+        self.assertRaises(Halt,self.runner.run,parse('click practice'))
+        self.desktop.click.assert_not_called()
+
     def test_stop(self):
         self.read.side_effect=lambda image:self.event.set() or self.target
         self.assertRaises(Halt,self.runner.run,parse('click practice'))

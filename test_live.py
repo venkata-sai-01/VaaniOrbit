@@ -42,7 +42,10 @@ def verify():
 root.after(100,capture)
 root.after(600,pin)
 root.after(48000,root.quit)
+import faulthandler
+faulthandler.dump_traceback_later(35)
 root.mainloop()
+faulthandler.cancel_dump_traceback_later()
 frames[0].save('laptop.gif',save_all=True,append_images=frames[1:],duration=250,loop=0,optimize=False)
 root.destroy()
 assert finished

@@ -179,11 +179,16 @@ class Runner:
                 if self.cancel.wait(.45):raise Halt('Stopped')
                 self.guard()
                 if op=='point':continue
-                current,again=self.locate(value)
-                if any(abs(a-b)>3 for a,b in zip(point,again)):
-                    raise Halt('Target moved. Preview again.')
-                if [w[0] for w in before]!=[w[0] for w in current]:
-                    raise Halt('Screen changed before click.')
+                # A caret can briefly change OCR of a different word. Never
+                # click until the original text and target location agree.
+                def stable(rows):
+                    matches=[(x,y) for s,x,y in rows if s.casefold()==value]
+                    if len(matches)>1:raise Halt('Ambiguous label.')
+                    if not matches:return False
+                    if any(abs(a-b)>3 for a,b in zip(point,matches[0])):
+                        raise Halt('Target moved. Preview again.')
+                    return [w[0] for w in before]==[w[0] for w in rows]
+                current=self.retry(stable,'Screen changed before click.')
                 self.guard()
                 self.d.click(point)
                 if i+1<len(steps) and steps[i+1].action=='wait for':

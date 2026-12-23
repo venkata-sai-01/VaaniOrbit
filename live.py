@@ -294,9 +294,18 @@ class Panel:
             marker[0]=point
             send('advice' if len(message)>85 else 'status',message)
         def video():
+            # Give the preview its own connection. X11 requests from two
+            # workers must never interleave on the controller's connection.
+            try:
+                observer=Desktop()
+                if (observer.window,observer.box)!=(d.window,d.box):
+                    raise Halt('Preview target changed')
+            except Exception:
+                token.set()
+                return
             while not finished.is_set() and not token.is_set():
                 try:
-                    frame=d.frame()
+                    frame=observer.frame()
                     p=marker[0]
                     if p:
                         x,y=p
