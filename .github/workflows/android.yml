@@ -1,0 +1,31 @@
+name: Android debug APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract verified initial sources if needed
+        if: hashFiles('settings.gradle') == ''
+        run: |
+          echo "a61d0c807cc1c39b7bcb4fa3003f44b6a9cedbda7ca9786151257c4e5fd8b4f1  VoicePilot.zip" | sha256sum -c -
+          unzip -q VoicePilot.zip -d "$RUNNER_TEMP/source"
+          cp -r "$RUNNER_TEMP/source/VoicePilot/"{app,tests,.gitignore,settings.gradle} .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: bash tests/run.sh
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoicePilot-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
