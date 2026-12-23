@@ -1,4 +1,4 @@
-# VaaniOrbit 0.4 · Implementation map
+# VaaniOrbit 0.5 · Implementation map
 
 This is an independent command assistant. No proprietary model or service is included.
 
@@ -53,3 +53,11 @@ Screen analysis never feeds a coordinate directly into the mouse controller. Sys
 3. On macOS and X11, test actual display scaling, the pointer fail-safe and OS accessibility permission prompts. Never use a privileged window.
 4. In a test Chrome profile load the extension on a trusted staging form with fictional data. Confirm the domain and fields. Verify that unrelated, populated and ambiguous fields remain unchanged.
 5. For the screen guide, share only a synthetic window, move an object and wait for the next sample. Check Stop, an unavailable model and a slow response. Record model and hardware before making latency claims.
+
+## Version 0.5
+
+The React launcher uses Tauri and Rust to start or stop a Python process beside the executable. C++ calculates a sample interval estimate. The browser hosts the command studio. The standard Python server and optional FastAPI gateway share the input controller, provider validation and history store.
+
+The gateway adds short recordings, local WAV synthesis, résumé extraction and WebSocket matching. In career.py, LangGraph separates résumé term extraction from vacancy checks. Playwright runs in a fresh context. A separate Chrome extension shares the contact-field helper in jobs.js. No model response can authorize a form submission.
+
+Android uses a Java command handler and a Kotlin Compose screen for the MediaProjection experiment. The accessibility service and capture service have separate lifecycles. Desktop WebRTC uses same-browser loopback. The app has no remote-control endpoint. See GUIDE.md for optional dependencies and data retention.

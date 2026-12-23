@@ -24,3 +24,9 @@ The desktop browser suite mocks external launches. The separate practical input 
 ## 0.4 test additions
 
 Use `python test_core.py` and `node test_jobs.js` for local planner, history and match checks. Run `python test_browser.py` after installing Playwright Chromium. It runs the same helper code as the extension against a synthetic form. Test the popup in Chrome separately. To run real local vision checks, install Pillow, start Ollama with qwen2.5vl:3b downloaded and run `python test_local_model.py`. Only generated red and blue fixtures are processed. Manual GitHub workflow runs also run this optional check.
+
+## 0.5 contributors
+
+Edit the root files listed in source_layout.json, then run `python assemble.py` and refresh the corresponding ZIP from assembled. Use the extracted Android project for Gradle builds. After installing advanced.txt and Playwright Chromium, run `python -m unittest test_gateway test_career` and `python test_advanced.py`. For the native shell, install the Tauri 2 platform prerequisites, Node 22, Rust and Pillow, then run `python build_launcher.py`, `cargo test --release` and `cargo build --release`.
+
+Useful first PRs include a fictional mixed-salary listing test, a screen-reader test for keyboard navigation or a device report for Android Screen activity. Include reproducible steps and remove identifying information.

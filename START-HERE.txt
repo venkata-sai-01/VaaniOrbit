@@ -1,4 +1,4 @@
-VaaniOrbit 0.4 | Desktop
+VaaniOrbit 0.5 | Desktop
 
 1. Extract this ZIP. Keep the files together. Install Python 3.10 or newer.
 2. Open PowerShell or a terminal in this folder.
@@ -29,3 +29,8 @@ Job workflow
 Try "Find BCA 2027 jobs in Bengaluru", then review the query. Paste a listing in
 Job review and enter only skills you can verify. The separate browser extension is
 available at https://github.com/venkata-sai-01/VaaniOrbit
+
+Advanced studio with résumé matching
+Install Python 3.12 and follow GUIDE.md under Advanced studio.
+Use python gateway.py to open the local interface.
+Optional speech and vision providers need extra packages and models.
