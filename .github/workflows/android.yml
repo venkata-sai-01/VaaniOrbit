@@ -95,7 +95,7 @@ jobs:
       - name: Start local Ollama for generated test images
         run: |
           docker run -d --name orbit-model -p 127.0.0.1:11434:11434 ollama/ollama
-          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/
+          curl --retry 30 --retry-all-errors --connect-timeout 3 --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
           docker exec orbit-model ollama pull qwen2.5vl:3b
       - run: python test_local_model.py
       - if: always()
