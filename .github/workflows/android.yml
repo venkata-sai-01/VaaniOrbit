@@ -49,10 +49,12 @@ jobs:
       - run: python test_core.py
       - run: node test_jobs.js
       - run: node test_inference.js
-      - run: python -m pip install playwright
+      - run: python -m pip install -r advanced.txt
+      - run: python -m unittest test_gateway test_career
       - run: python -m playwright install chromium
       - run: python test_ui.py
       - run: python test_browser.py
+      - run: python test_advanced.py
       - uses: actions/upload-artifact@v4
         with:
           name: Desktop-${{ matrix.os }}
@@ -61,6 +63,12 @@ jobs:
             assistant_core.py
             studio.js
             jobs.js
+            advanced.txt
+            gateway.py
+            extra.js
+            career.py
+            memory_sync.py
+            schema.sql
             devices.py
             model.js
             vision.py
