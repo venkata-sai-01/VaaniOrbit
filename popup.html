@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>VaaniOrbit</title>
+<style>body{width:350px;margin:16px;background:#f3f6f1;color:#153f39;font:14px/1.5 system-ui}h2{margin:0}input,textarea,button{width:100%;font:inherit;box-sizing:border-box;border-radius:8px;padding:8px;margin:3px 0 8px;border:1px solid #bbd7cf}button{background:#124c42;color:white;cursor:pointer}pre{font:inherit;white-space:pre-wrap}#status{font-weight:600;overflow-wrap:anywhere}small{display:block;margin:6px 0}</style>
+<h2>VaaniOrbit · Job review</h2>
+<small>Check the current page for BCA 2027, Bengaluru and LPA mentions. Verify eligibility yourself.</small>
+<label>Minimum LPA<input id="salary" type="number" min="0" step=".1" value="4.5"></label>
+<label>Skills you have, separated by commas<input id="skills"></label>
+<label>Role<input id="role"></label>
+<label>Full name<input id="name"></label>
+<button id="review">Read this listing and draft</button>
+<pre id="report"></pre><textarea id="draft" rows="5" aria-label="Application draft"></textarea>
+<label>Email<input id="email" type="email"></label><label>Phone<input id="phone" type="tel"></label>
+<div id="status" role="status"></div>
+<small>Only use a trusted employer page. Filling fields shares entered contact details with that site, which may save them immediately. The extension never presses Submit. Closing this popup clears its inputs.</small>
+<button id="inspect">Review contact details</button><button id="fill" hidden>Fill selected empty fields</button>
+<script src="jobs.js"></script><script src="popup.js"></script></html>

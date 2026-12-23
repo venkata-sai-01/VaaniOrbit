@@ -1,0 +1,15 @@
+[package]
+name = "vaaniorbit"
+version = "0.5.0"
+edition = "2021"
+
+[[bin]]
+name = "vaaniorbit"
+path = "main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+cc = "1"
+
+[dependencies]
+tauri = { version = "2", features = [] }
