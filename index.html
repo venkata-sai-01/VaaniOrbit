@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" data-bridge="off"><meta charset="utf-8">
+<html lang="en" data-bridge="off" data-control="off"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoicePilot • Command studio</title>
+<title>VaaniOrbit • Command studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff2ee;color:#152d31;font:16px/1.5 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:24px 32px}header,nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:30px}.brand{font-weight:780;letter-spacing:-1px;font-size:24px}.logo{display:inline-block;background:#134c44;color:#ceff92;border-radius:13px;padding:4px 11px;margin-right:9px;letter-spacing:-2px}.meta,small{font-size:13px;color:#526866}.meta{background:#fff;padding:8px 14px;border-radius:30px}section,aside{border-radius:24px;padding:28px;background:white;min-width:0}section{background:#113c39;color:#fff;position:relative;overflow:hidden;padding:36px}.tag{font:700 12px monospace;letter-spacing:2px;text-transform:uppercase;color:#40716a}section .tag{color:#bbebce}h1{font-size:clamp(32px,4vw,52px);line-height:1.12;letter-spacing:-2px;margin:16px 0 14px}h2{font-size:23px;margin:0;letter-spacing:-.7px}p{margin:10px 0 18px}section p{color:#c0d7d0;max-width:560px}button,input,select,textarea{font:inherit;color:inherit}button,select{padding:11px 16px;cursor:pointer;border:0;border-radius:12px;background:#edf2ee;font-weight:600;font-size:14px}button:hover{filter:brightness(.94)}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #db9c43}.lime{background:#c5fb89;color:#183b30}.dark{background:#15594e;color:white}.line{background:white;border-radius:16px;padding:8px;color:#192f33;position:relative}.line input{min-width:0;width:100%;border:none;padding:10px;background:transparent}.line button{white-space:nowrap}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:18px 0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.chips button{border:1px solid #dbe5e0;background:#fafcf9;font-weight:500}textarea{width:100%;padding:15px;border:1px solid #d5e1da;border-radius:12px;background:#fafcf9;resize:vertical;margin:8px 0}ol{padding:0;list-style:none;min-height:80px}li{border-bottom:1px solid #eef0ee;padding:11px 0;overflow-wrap:anywhere}li b{display:inline-block;color:#347763;margin-right:9px;font:600 13px monospace}li.done{text-decoration:line-through;color:#657573}#status{color:#315d55;overflow-wrap:anywhere}nav{justify-content:flex-start;flex-wrap:wrap}nav button:first-child{flex:1}.wave{position:absolute;right:3%;top:10%;display:flex;height:110px;gap:5px;align-items:center;transform:rotate(-9deg)}.wave i{background:#a4e8b8;width:5px;border-radius:10px}.listen i{animation:pulse .8s infinite alternate}@keyframes pulse{to{transform:scaleY(.3)}}section select{background:#28534f;color:white;padding:7px}section .row{margin-top:16px;justify-content:flex-start;flex-wrap:wrap;color:#cee1d7;font-size:14px}.stage{position:relative;cursor:crosshair}.stage video{display:block;width:100%;border-radius:15px}#pin{position:absolute;border:3px solid #affe66;width:34px;height:34px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #153}.foot{padding:14px 0;color:#47645e;font-size:14px}#stop{background:#fff1ee;color:#9d372d}#session{font-size:14px;padding:0;min-height:0}#session li{padding:5px 0}label{font-size:14px} @media(max-width:960px){.wave{display:none}}@media(max-width:740px){main{padding:16px}.grid{grid-template-columns:1fr}section,aside{padding:19px}.line{flex-wrap:wrap;gap:5px}.line input{flex-basis:100%}.line button{flex:1}.brand{font-size:20px}.meta{font-size:11px}header{flex-wrap:wrap;margin-bottom:16px}h1{letter-spacing:-1px}.row{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.listen i{animation:none}}
 </style>
 <main>
-<header><div class="brand"><span class="logo">ıⅡı</span> VoicePilot</div><div class="meta" id="mode">Browser mode</div><button id="stop">■ Stop · Esc</button></header>
+<header><div class="brand"><span class="logo">ıⅡı</span> VaaniOrbit</div><div class="meta" id="mode">Browser mode</div><button id="stop">■ Stop · Esc</button></header>
 <section><div class="wave" aria-hidden="true" id="wave"></div>
-<div class="tag">Command studio &nbsp; / &nbsp; 02</div>
-<h1>What’s next?</h1>
-<p>Speak or type a command. Connect steps with “then”.<br>Review and run each step when you’re ready.</p>
+<div class="tag">Command studio &nbsp; / &nbsp; 03</div>
+<h1>Your next move</h1>
+<p>Speak or type a command. Connect steps with “then”.<br>Review the plan, then run one step or a whole routine.</p>
 <div class="line"><input id="command" aria-label="Command" maxlength="240" placeholder="Try “note Buy coffee then read note”"><button id="speak" class="lime">● Speak</button><button id="plan" class="dark">Preview →</button></div>
 <div class="row"><select id="lang" aria-label="Speech language"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option></select><label><input id="voice" type="checkbox"> Spoken feedback</label></div>
 </section>
@@ -18,19 +18,33 @@
 <label for="note" class="tag">Scratchpad</label><textarea id="note" rows="3" placeholder="Notes stay here until you close this page."></textarea>
 <small>“Note” adds a line. “Read note” speaks the whole scratchpad.</small></aside>
 <aside><div class="row"><h2>Action plan</h2><span class="tag" id="count">0 steps</span></div>
-<ol id="steps"></ol><nav><button id="run" class="dark" disabled>Run next step</button><button id="cancel">Cancel</button></nav><p id="status" role="status">Choose an example to see its steps.</p></aside></div>
+<ol id="steps"></ol><nav><button id="run" class="dark" disabled>Run next step</button><button id="auto" class="lime" disabled>Run routine</button><button id="cancel">Cancel</button></nav><p id="status" role="status">Choose an example to see its steps.</p></aside></div>
+<aside style="margin-bottom:18px"><div class="row"><h2>Desktop control</h2><span id="driver" class="tag">Off</span></div>
+<p id="controlInfo">Start with <code>python orbit.py --control</code> after installing the optional tools. Use a private test desktop.</p>
+<small id="guide">Screen reading uses the primary display, separate from the video preview. Point, click, scroll and typing wait three seconds for you to focus the target. Move your mouse to a primary-screen corner to interrupt input. Never use with sensitive content.</small>
+<p id="observation" aria-live="polite" style="overflow-wrap:anywhere"></p></aside>
 <aside><div class="row"><h2>Screen preview</h2><button id="share">Choose a screen</button></div>
-<p><small id="screenText">Optional local preview. Click the video to mark a point. No frames are saved or sent by VoicePilot.</small></p>
+<p><small id="screenText">Click the video to mark a point. This preview stays in your browser.</small></p>
 <div class="stage" id="stage" hidden><video autoplay muted playsinline id="screen"></video><div id="pin" hidden></div></div>
 <div class="tag">Session activity</div><ol id="session"></ol></aside>
 <div class="foot">Speech may use your browser’s online provider. Search sends your query to Google. Stop ends capture and clears pending steps. Already launched actions cannot be undone.</div>
 </main>
+<script src="model.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), bridge=document.documentElement.dataset.bridge==='on';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const control=document.documentElement.dataset.control==='on';
+const direct=['observe','point','click','type','scroll'];
+const post=(action,value='')=>fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-VaaniOrbit':'reviewed'},body:JSON.stringify({action,value})});
+if(control){
+ $('driver').textContent='On · primary display';
+ $('controlInfo').textContent='Try “Read screen”, “Point Next”, “Click Practice”, “Scroll down” or “Type Hello”. These require individual confirmation.';
+}
+let routine=false, timer=0;
+function halt(){routine=false;clearTimeout(timer);if(control&&busy&&direct.includes(steps[index]?.action))post('halt').catch(()=>{});}
 let steps=[], index=0, capture=null, mic=null, generation=0, busy=false;
-if(bridge)$('mode').textContent='● Desktop connected';
+if(bridge)$('mode').textContent='● Offline intent model';
 for(let i=0;i<36;i++){
  const bar=document.createElement('i');bar.style.height=(8+Math.abs(Math.sin(i*.42))*Math.sin(i/36*Math.PI)*95)+'px';
  bar.style.animationDelay=(-i*.09)+'s';$('wave').append(bar);
@@ -41,28 +55,44 @@ function speak(text){
  speechSynthesis.cancel();const msg=new SpeechSynthesisUtterance(text);msg.lang=$('lang').value;speechSynthesis.speak(msg)
 }
 const aliases={'open calculator':'calculator','open editor':'editor','open files':'files','read note':'read','preview screen':'screen','క్యాలిక్యులేటర్ తెరువు':'calculator','నోట్ చదువు':'read','कैलकुलेटर खोलो':'calculator','नोट पढ़ो':'read'};
-const names={calculator:'Open Calculator',editor:'Open text editor',files:'Open file manager',read:'Read scratchpad aloud',screen:'Choose a screen to preview',note:'Append note',search:'Search Google'};
+const names={observe:'Read primary display',point:'Point to',click:'Click label',scroll:'Scroll',type:'Type into focused field',calculator:'Open Calculator',editor:'Open text editor',files:'Open file manager',read:'Read scratchpad aloud',screen:'Choose a screen to preview',note:'Append note',search:'Search Google'};
 function parse(raw){
  if(!raw.trim()||raw.length>240)throw Error('Enter a command up to 240 characters.');
  const parts=raw.trim().split(/\s+(?:then|తర్వాత|फिर)\s+/i);
  if(parts.length>5)throw Error('Try up to five steps at a time.');
  return parts.map(part=>{
+  const input=part.match(/^(point|click|scroll|type)\s+(.+)$/i);
+  if(input||part.toLowerCase()==='read screen'){
+   if(!control)throw Error('Start the launcher with --control for desktop input.');
+   const action=input?input[1].toLowerCase():'observe',value=input?input[2].trim():'';
+   if(['click','point'].includes(action)&&!/^next$|^back$|^previous$|^help$|^home$|^view$|^about$|^practice$|^search$|^refresh$/i.test(value))throw Error('Unsupported navigation label.');
+   if(action==='type'&&!/^[a-zA-Z0-9 ,.?!'-]{1,80}$/.test(value))throw Error('Use 1–80 simple English characters.');
+   return {action,value:action==='scroll'?value.toLowerCase():value}
+  }
   const match=part.match(/^(note|search|గమనిక|వెతుకు|नोट|खोजो)\s+(.+)$/i);
   let action=aliases[part.toLowerCase()],value='';
   if(!Object.hasOwn(aliases,part.toLowerCase()))action=null;
   if(match&&!action){action=/^(note|గమనిక|नोट)$/i.test(match[1])?'note':'search';value=match[2].trim()}
+  if(!action&&typeof infer==='function'){
+   const prediction=infer(part);
+   if(prediction){
+    if(!bridge&&prediction!=='read')throw Error('Start orbit.py to open desktop apps.');
+    return {action:prediction,value:'',predicted:true}
+   }
+  }
   if(!action)throw Error('Unknown command. Try an example.');
-  if(!bridge&&['calculator','editor','files'].includes(action))throw Error('Start voicepilot.py to open desktop apps.');
+  if(!bridge&&['calculator','editor','files'].includes(action))throw Error('Start orbit.py to open desktop apps.');
   return {action,value}
  })
 }
 function draw(){
  $('steps').replaceChildren();steps.forEach(({action,value},i)=>{
  const item=document.createElement('li'),num=document.createElement('b');num.textContent=i<index?'✓':'0'+(i+1);
- item.append(num,names[action]+(value?' · '+value:''));if(i<index)item.className='done';$('steps').append(item)});
- $('count').textContent=(steps.length-index)+' left';$('run').disabled=busy||index>=steps.length;
+ item.append(num,(steps[i].predicted?'AI suggestion · ':'')+names[action]+(value?' · '+value:''));if(i<index)item.className='done';$('steps').append(item)});
+ $('count').textContent=(steps.length-index)+' left';$('run').disabled=busy||routine||index>=steps.length;
+ $('auto').disabled=busy||routine||index>=steps.length||steps.slice(index).some(s=>!['calculator','files','editor','read','note'].includes(s.action));
 }
-function clearPlan(){generation++;steps=[];index=0;busy=false;draw()}
+function clearPlan(){halt();generation++;steps=[];index=0;busy=false;draw()}
 function preview(){
  clearPlan();try{steps=parse($('command').value);draw();status('Review the next action before running it.')}
  catch(e){status(e.message)}
@@ -82,7 +112,13 @@ async function share(){
 }
 $('share').onclick=()=>capture?stopScreen():share().catch(()=>status('Preview unavailable or cancelled.'));
 $('stage').onclick=e=>{const b=$('stage').getBoundingClientRect();$('pin').hidden=false;$('pin').style.left=(e.clientX-b.left)/b.width*100+'%';$('pin').style.top=(e.clientY-b.top)/b.height*100+'%'};
-$('run').onclick=async()=>{
+$('run').onclick=()=>executeStep();
+$('auto').onclick=()=>{
+ if($('auto').disabled)return;
+ routine=true;draw();status('Starting in 2 seconds. Stop cancels the routine.');
+ timer=setTimeout(executeStep,2000);
+};
+async function executeStep(){
  if(busy||index>=steps.length)return;
  const token=generation,{action,value}=steps[index];busy=true;draw();let result=names[action];
  try{
@@ -91,14 +127,18 @@ $('run').onclick=async()=>{
   else if(action==='screen'){await share();result='Preview requested'}
   else if(!bridge&&action==='search'){window.open('https://www.google.com/search?q='+encodeURIComponent(value),'_blank','noopener,noreferrer');result='Search requested'}
   else{
-   const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-VoicePilot':'reviewed'},body:JSON.stringify({action,value})});
+   if(direct.includes(action))status(action==='observe'?'Reading the primary display…':'Switch to your target now. Three seconds until input.');
+   const r=await post(action,value);
    result=await r.text();if(!r.ok)throw Error(result)
   }
   if(token!==generation)return;
+  if(action==='observe'){$('observation').textContent=result;result='Screen read locally'}
   index++;status(result);const item=document.createElement('li');item.textContent=result;$('session').prepend(item);
   if($('session').children.length>6)$('session').lastChild.remove();
   if($('voice').checked&&action!=='read')speak(result)
- }catch(e){if(token===generation)status('Could not finish. '+e.message)}
+  if(routine&&index<steps.length)timer=setTimeout(executeStep,1400);
+  else routine=false;
+ }catch(e){if(token===generation){routine=false;status('Could not finish. '+e.message)}}
  finally{if(token===generation){busy=false;draw()}}
 };
 function abortMic(){const current=mic;mic=null;current?.abort();$('wave').classList.remove('listen');$('speak').textContent='● Speak'}
@@ -116,10 +156,10 @@ $('plan').onclick=()=>{abortMic();preview()};
 $('command').oninput=()=>{abortMic();clearPlan();status('Preview to check the new command.')};
 $('command').onkeydown=e=>{if(e.key==='Enter')$('plan').click()};
 $('cancel').onclick=()=>{abortMic();clearPlan();status('Plan cancelled.')};
-$('stop').onclick=()=>{screenRequest++;stopScreen();abortMic();clearPlan();window.speechSynthesis?.cancel();status('Stopped. Pending steps cleared.')};
+$('stop').onclick=()=>{screenRequest++;$('observation').textContent='';stopScreen();abortMic();clearPlan();window.speechSynthesis?.cancel();status('Stopped. Pending steps cleared.')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('stop').click()});
 window.addEventListener('pagehide',()=>$('stop').click());
-for(const example of ['Note Buy coffee then read note','Search Tirupati weather',...(bridge?['Open calculator','Open editor','Open files']:[]),'Preview screen','గమనిక నమస్కారం','नोट नमस्ते']){
+for(const example of ['Note Buy coffee then read note','Search Tirupati weather',...(bridge?['Open calculator','Open editor','Open files','Show my folders',...(control?['Read screen','Point Next']:[])]:[]),'Preview screen','గమనిక నమస్కారం','नोट नमस्ते']){
  const b=document.createElement('button');b.textContent=example;b.onclick=()=>{abortMic();$('command').value=example;preview()};$('examples').append(b)
 }
 </script></html>

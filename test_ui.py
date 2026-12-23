@@ -1,10 +1,10 @@
 import threading
 from unittest.mock import patch
 from playwright.sync_api import sync_playwright
-import voicepilot as vp
+import orbit as vp
 
 
-with vp.server() as srv, sync_playwright() as p, patch('voicepilot.execute',return_value='Simulated launch') as run:
+with vp.server() as srv, sync_playwright() as p, patch('orbit.execute',return_value='Simulated launch') as run:
     threading.Thread(target=srv.serve_forever,daemon=True).start()
     browser=p.chromium.launch()
     page=browser.new_page(viewport={'width':1240,'height':900})
@@ -34,6 +34,19 @@ with vp.server() as srv, sync_playwright() as p, patch('voicepilot.execute',retu
         assert not page.is_disabled('#run')
     page.set_viewport_size({'width':360,'height':780})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.fill('#command','show my folders')
+    page.click('#plan')
+    assert 'AI suggestion' in page.inner_text('#steps')
+    page.fill('#command','note One then note Two')
+    page.click('#plan')
+    page.click('#auto')
+    page.wait_for_function("document.getElementById('note').value.endsWith('Two')",timeout=8000)
+    page.fill('#command','note No')
+    page.click('#plan')
+    page.click('#auto')
+    page.click('#stop')
+    page.wait_for_timeout(2300)
+    assert page.input_value('#note').endswith('Two')
     page.goto(vp.PAGE.as_uri())
     page.fill('#command','open files')
     page.click('#plan')
