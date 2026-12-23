@@ -1,5 +1,8 @@
 """Reviewed, window-bound desktop routines with visual checks."""
 import base64
+import sys
+import shutil
+from functools import lru_cache
 import http.client
 import io
 import json
@@ -81,7 +84,22 @@ def suggest(goal,image,model):
         client.close()
 
 
+@lru_cache(maxsize=1)
+def native_ocr():
+    from rapidocr_onnxruntime import RapidOCR
+    return RapidOCR(intra_op_num_threads=2,inter_op_num_threads=1)
+
+
+def rapid_words(image):
+    import numpy as np
+    data,_=native_ocr()(np.asarray(image.convert('RGB'))[:,:,::-1].copy())
+    return [(s.strip(),round(sum(x for x,y in box)/4),round(sum(y for x,y in box)/4))
+            for box,s,score in data or [] if s.strip() and float(score)>=.65]
+
+
 def words(image):
+    if sys.platform=='win32' and not shutil.which('tesseract'):
+        return rapid_words(image)
     import pytesseract
     data=pytesseract.image_to_data(image,output_type=pytesseract.Output.DICT,timeout=5,config='--psm 11')
     return [(s.strip(),data['left'][i]+data['width'][i]//2,data['top'][i]+data['height'][i]//2)

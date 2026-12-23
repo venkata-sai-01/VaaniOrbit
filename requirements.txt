@@ -3,3 +3,4 @@ pytesseract>=0.3.13
 PyAutoGUI==0.9.54
 pywin32>=306; sys_platform=="win32"
 python-xlib>=0.33; sys_platform=="linux"
+rapidocr-onnxruntime>=1.4,<2; sys_platform=="win32"

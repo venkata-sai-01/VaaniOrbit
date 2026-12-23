@@ -1,0 +1,322 @@
+"""VaaniOrbit Live. Run locally on Windows or a Linux X11 session."""
+import base64
+import io
+import os
+import queue
+import sys
+import threading
+import time
+import tkinter as tk
+from tkinter import ttk
+import wave
+
+from PIL import Image,ImageDraw,ImageTk,ImageGrab
+from flight import Runner,Halt,parse,suggest,words
+from target import Desktop
+
+DARK='#12283a'
+TEAL='#14746a'
+ICE='#e9f1f5'
+
+
+def record(stop,lang,emit):
+    import sounddevice as sd
+    import devices
+    with sd.RawInputStream(samplerate=16000,channels=1,dtype='int16',blocksize=1600) as mic:
+        while not stop.is_set():
+            audio=io.BytesIO()
+            with wave.open(audio,'wb') as f:
+                f.setparams((1,2,16000,0,'NONE',''))
+                for _ in range(30):
+                    if stop.is_set():return
+                    f.writeframes(bytes(mic.read(1600)[0]))
+            mic.stop()
+            line=devices.transcribe(audio.getvalue(),lang).strip(' .!?।')
+            if not stop.is_set() and line:emit(line)
+            if not stop.is_set():mic.start()
+
+
+class Panel:
+    def __init__(self,root):
+        self.root=root
+        self.events=queue.Queue()
+        self.busy=False
+        self.cancel=threading.Event()
+        self.mic_stop=threading.Event()
+        self.mic_stop.set()
+        self.pin=None
+        self.plan=()
+        self.command=tk.StringVar(value='type hello then click practice then wait for complete')
+        self.status=tk.StringVar(value='Open Practice or choose a visible test window.')
+        self.window=tk.StringVar(value='No window selected')
+        self.model=tk.StringVar(value='qwen2.5vl:3b')
+        self.language=tk.StringVar(value='en')
+        self.advice=tk.StringVar(value='Check the preview before running. Stop releases capture.')
+        self.listening=tk.StringVar(value='Mic off')
+        root.title('VaaniOrbit Live')
+        root.configure(bg=ICE)
+        root.attributes('-topmost',True)
+        root.geometry(f'380x650+{max(0,root.winfo_screenwidth()-410)}+12')
+        root.minsize(350,600)
+        root.option_add('*Font',('Arial',10))
+        def row():
+            w=tk.Frame(root,bg=ICE)
+            w.pack(fill='x',padx=12,pady=3)
+            return w
+        def button(parent,text,fn,color=DARK):
+            w=tk.Button(parent,text=text,command=fn,bg=color,fg='white',relief='flat',padx=6,pady=6)
+            w.pack(side='left',expand=True,fill='x',padx=2)
+            return w
+        def label(var):
+            tk.Label(root,textvariable=var,bg=ICE,fg=DARK,anchor='w',justify='left',
+                     wraplength=343).pack(fill='x',padx=15,pady=3)
+        bar=row()
+        tk.Label(bar,text='VaaniOrbit  /  LIVE',font=('Arial',13,'bold'),fg=DARK,bg=ICE).pack(side='left')
+        button(bar,'■ Stop  •  Esc',self.stop,'#af2c3b')
+        label(self.window)
+        self.view=tk.Label(root,bg=DARK,fg='white',text='Window preview')
+        self.view.pack(fill='x',padx=14)
+        self.display(Image.new('RGB',(350,148),DARK))
+        bar=row()
+        button(bar,'Practice',self.practice)
+        button(bar,'Pin in 4s',lambda:self.begin('pin'),TEAL)
+        button(bar,'Watch OCR',lambda:self.begin('watch'))
+        self.entry=tk.Entry(root,textvariable=self.command,relief='flat',font=('Arial',11))
+        self.entry.pack(fill='x',padx=14,ipady=7,pady=5)
+        self.entry.bind('<Return>',lambda e:self.preview())
+        self.command.trace_add('write',self.edited)
+        bar=row()
+        button(bar,'Preview steps',self.preview)
+        button(bar,'Run approved plan',lambda:self.begin('run'),TEAL)
+        self.steps=tk.Listbox(root,height=6,relief='flat',fg=DARK)
+        self.steps.pack(fill='x',padx=14,pady=4)
+        bar=row()
+        ttk.Combobox(bar,textvariable=self.model,state='readonly',width=15,
+                     values=('qwen2.5vl:3b','qwen3:4b','ui-tars','icons','paddle','florence')).pack(side='left')
+        button(bar,'AI plan',lambda:self.begin('plan'))
+        button(bar,'Guide',lambda:self.begin('guide'))
+        bar=row()
+        ttk.Combobox(bar,textvariable=self.language,state='readonly',width=4,
+                     values=('en','te','hi')).pack(side='left')
+        button(bar,'Whisper on/off',self.voice)
+        tk.Label(bar,textvariable=self.listening,bg=ICE,fg=TEAL).pack(side='left')
+        label(self.status)
+        label(self.advice)
+        root.bind_all('<Escape>',lambda e:self.stop())
+        root.protocol('WM_DELETE_WINDOW',self.close)
+        root.after(45,self.poll)
+
+    def practice(self):
+        if self.busy:return
+        w=tk.Toplevel(self.root)
+        w.title('Practice • VaaniOrbit')
+        width=max(390,min(640,self.root.winfo_screenwidth()-450))
+        w.geometry(f'{width}x400+12+60')
+        w.configure(bg='white')
+        f=tk.Entry(w,font=('Arial',27),width=15)
+        f.pack(pady=48)
+        b=tk.Button(w,text='Practice',font=('Arial',26),command=lambda:b.configure(text='Complete'))
+        b.pack(pady=35)
+        self.command.set('type hello then click practice then wait for complete')
+        self.status.set('Click Pin in 4s and focus the blank field in Practice.')
+        f.focus_force()
+
+    def edited(self,*unused):
+        self.plan=()
+        self.steps.delete(0,'end')
+        if self.busy:self.cancel.set()
+
+    def show_plan(self,steps):
+        self.plan=steps
+        self.steps.delete(0,'end')
+        for i,s in enumerate(steps,1):self.steps.insert('end',f'{i}   {s}')
+        self.status.set('Review all steps. Run only on a trusted, non-sensitive window.')
+
+    def preview(self):
+        if self.busy:return
+        try:self.show_plan(parse(self.command.get()))
+        except ValueError as e:self.status.set(str(e))
+
+    def display(self,img):
+        small=img.copy()
+        small.thumbnail((350,148))
+        blank=Image.new('RGB',(350,148),DARK)
+        blank.paste(small,((350-small.width)//2,(148-small.height)//2))
+        self.photo=ImageTk.PhotoImage(blank)
+        self.view.configure(image=self.photo)
+
+    def stop(self):
+        self.cancel.set()
+        self.mic_stop.set()
+        self.pin=None
+        self.plan=()
+        self.steps.delete(0,'end')
+        self.window.set('No window selected')
+        self.display(Image.new('RGB',(350,148),DARK))
+        self.status.set('Stopped. Pin the target again to continue.')
+        self.advice.set('')
+        self.listening.set('Mic off')
+
+    def close(self):
+        self.stop()
+        self.root.destroy()
+
+    def voice(self):
+        if not self.mic_stop.is_set():
+            self.mic_stop.set()
+            self.listening.set('Mic off')
+            return
+        token=self.mic_stop=threading.Event()
+        lang=self.language.get()
+        self.listening.set('Mic on · 3s')
+        def hear(line):
+            if token.is_set():return
+            self.events.put((token,'speech',line))
+        def work():
+            try:record(token,lang,hear)
+            except Exception:self.events.put((token,'micerror',None))
+        threading.Thread(target=work,daemon=True).start()
+
+    def poll(self):
+        if sys.platform=='win32' and (self.busy or self.pin or not self.mic_stop.is_set()):
+            import ctypes
+            if ctypes.windll.user32.GetAsyncKeyState(27)&0x8000:self.stop()
+        while not self.events.empty():
+            token,kind,data=self.events.get()
+            if kind=='done' and token is self.cancel:
+                self.busy=False
+                if token.is_set():self.status.set('Stopped. Review before starting again.')
+                continue
+            if token.is_set():continue
+            if kind=='pin':
+                self.pin=data
+                self.window.set('Pinned · '+data[2][:42])
+            elif kind=='status':self.status.set(data[:120])
+            elif kind=='advice':self.advice.set(data[:155])
+            elif kind=='image':self.display(data)
+            elif kind=='plan':self.show_plan(data)
+            elif kind=='micerror':
+                token.set()
+                self.listening.set('Mic off')
+                self.status.set('Check microphone, sounddevice and faster-whisper.')
+            elif kind=='speech':
+                if data.casefold() in ('stop','cancel','ఆపు','रुको'):self.stop()
+                else:
+                    self.command.set(data)
+                    if not self.busy:self.preview()
+                    else:self.advice.set('Command changed. Review the new text before preview.')
+        self.root.after(45,self.poll)
+
+    def begin(self,mode):
+        if self.busy:return
+        if mode!='pin' and not self.pin:
+            self.status.set('Pin a trusted target first.')
+            return
+        if mode=='run' and not self.plan:
+            self.status.set('Preview and review the plan first.')
+            return
+        if mode=='pin':
+            self.plan=()
+            self.pin=None
+            self.steps.delete(0,'end')
+            self.window.set('Selecting a new target')
+        plan,pin,goal,model=self.plan,self.pin,self.command.get(),self.model.get()
+        if mode=='run':self.plan=()
+        token=self.cancel=threading.Event()
+        self.busy=True
+        self.advice.set('Keep this panel outside the target. Move the pointer during execution to stop.')
+        def send(k,v):self.events.put((token,k,v))
+        def work():
+            try:
+                for n in range(4,0,-1):
+                    send('status',f'Focus the target field now · {n}s')
+                    if token.wait(1):return
+                d=Desktop()
+                if d.name=='VaaniOrbit Live':raise Halt('Choose another window.')
+                if mode=='pin':
+                    send('pin',(d.window,d.box,d.name))
+                    send('image',d.frame())
+                    send('status','Pinned. Preview the plan before running.')
+                    return
+                if (d.window,d.box,d.name)!=pin:raise Halt('Selected window changed. Pin it again.')
+                if mode=='run':
+                    if sys.platform=='win32':
+                        from flight import native_ocr
+                        import shutil
+                        if not shutil.which('tesseract'):
+                            send('status','Loading on-device OCR…')
+                            native_ocr()
+                    self.execute(d,plan,send,token)
+                elif mode=='watch':
+                    previous=None
+                    for i in range(60):
+                        if token.is_set():return
+                        image=d.frame()
+                        send('image',image)
+                        fingerprint=image.convert('L').resize((100,70)).tobytes()
+                        if fingerprint!=previous:
+                            send('status',f'Watching changes · {i+1}/60')
+                            send('advice',' '.join(w[0] for w in words(image)) or 'No readable text')
+                            previous=fingerprint
+                        if token.wait(.45):return
+                    send('status','Watch ended.')
+                else:
+                    image=d.frame()
+                    send('image',image)
+                    send('status','Waiting for local inference…')
+                    if mode=='plan':
+                        send('plan',suggest(goal,image,model))
+                    else:
+                        import assistant_core
+                        image.thumbnail((1024,1024))
+                        buf=io.BytesIO()
+                        image.save(buf,'JPEG',quality=80)
+                        result=assistant_core.ask(goal,base64.b64encode(buf.getvalue()).decode(),model)
+                        draw=ImageDraw.Draw(image)
+                        for x,y,w,h in result.get('boxes',[]):
+                            draw.rectangle((x*image.width/1000,y*image.height/1000,(x+w)*image.width/1000,(y+h)*image.height/1000),outline='yellow',width=3)
+                        if result['point']:
+                            a,b=result['point']
+                            x,y=a*image.width/1000,b*image.height/1000
+                            draw.ellipse((x-24,y-24,x+24,y+24),outline='yellow',width=6)
+                        send('image',image)
+                        send('advice',result['summary'])
+                        send('status','Guidance only · no input sent.')
+            except (Halt,ValueError) as e:send('status',str(e))
+            except Exception as e:send('status',type(e).__name__+' · Check dependencies, model and screen permissions.')
+            finally:send('done',None)
+        threading.Thread(target=work,daemon=True).start()
+
+    def execute(self,d,plan,send,token):
+        finished=threading.Event()
+        marker=[None]
+        def report(message,point):
+            marker[0]=point
+            send('advice' if len(message)>85 else 'status',message)
+        def video():
+            while not finished.is_set() and not token.is_set():
+                try:
+                    frame=d.frame()
+                    p=marker[0]
+                    if p:
+                        x,y=p
+                        draw=ImageDraw.Draw(frame)
+                        draw.ellipse((x-30,y-30,x+30,y+30),outline='#ff9b00',width=6)
+                    frame.thumbnail((350,148))
+                    send('image',frame)
+                except Exception:
+                    token.set()
+                    break
+                finished.wait(.20)
+        threading.Thread(target=video,daemon=True).start()
+        try:Runner(d,report,token).run(plan)
+        finally:finished.set()
+
+
+if __name__=='__main__':
+    if sys.platform=='win32':
+        import ctypes
+        ctypes.windll.user32.SetProcessDPIAware()
+    app=tk.Tk()
+    Panel(app)
+    app.mainloop()
