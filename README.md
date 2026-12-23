@@ -71,13 +71,3 @@ The command parser is rule-based. The preview stays local and does not drive the
 [Contribution guide](CONTRIBUTING.md) · [Open issues](https://github.com/venkata-sai-01/VoicePilot/issues) · [Report a problem](https://github.com/venkata-sai-01/VoicePilot/issues/new)
 
 The most useful reports include your OS, speech language, a fictional command, expected behavior and observed behavior. Remove personal data. The next priorities are broader command vocabularies, physical device testing and accessible feedback. If the project helps you, star it or share a reproducible example.
-
-## Design references
-
-Independent implementation. These projects informed design choices. Their engines and branding are not bundled.
-
-- [Opensky](https://github.com/saadkamal/opensky) inspired voice and text entry.
-- [Freefall](https://github.com/walidboulanouar/freefall) inspired separating input and action execution.
-- [Browser Use](https://github.com/browser-use/browser-use) inspired browser task feedback.
-- [DeskDive](https://github.com/lymvista/DeskDive) inspired explicit confirmation and interruption.
-- [Parachute](https://github.com/arpitjain099/parachute) inspired local command processing.
