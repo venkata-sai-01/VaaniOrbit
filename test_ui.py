@@ -1,6 +1,6 @@
 import threading
 from unittest.mock import patch
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import orbit as vp
 
 
@@ -40,7 +40,7 @@ with vp.server() as srv, sync_playwright() as p, patch('orbit.execute',return_va
     page.fill('#command','note One then note Two')
     page.click('#plan')
     page.click('#auto')
-    page.wait_for_function("document.getElementById('note').value.endsWith('Two')",timeout=8000)
+    expect(page.locator("#note")).to_have_value("Buy coffee\nOne\nTwo",timeout=8000)
     page.fill('#command','note No')
     page.click('#plan')
     page.click('#auto')
