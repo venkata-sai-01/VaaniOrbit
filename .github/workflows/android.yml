@@ -10,7 +10,7 @@ jobs:
       - name: Extract verified initial sources if needed
         if: hashFiles('settings.gradle') == ''
         run: |
-          echo "a61d0c807cc1c39b7bcb4fa3003f44b6a9cedbda7ca9786151257c4e5fd8b4f1  VoicePilot.zip" | sha256sum -c -
+          echo "dbd6035bcebf78f5990439a7d0edf32f342da8a474e0017b69c31ff1dfe6759b  VoicePilot.zip" | sha256sum -c -
           unzip -q VoicePilot.zip -d "$RUNNER_TEMP/source"
           cp -r "$RUNNER_TEMP/source/VoicePilot/"{app,tests,.gitignore,settings.gradle} .
       - uses: actions/setup-java@v4
@@ -26,6 +26,12 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle :app:assembleDebug
+      - name: Verify APK signature and launcher
+        run: |
+          export APK=app/build/outputs/apk/debug/app-debug.apk
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep "launchable-activity: name='in.voicepilot.mobile.Home'"
       - uses: actions/upload-artifact@v4
         with:
           name: VoicePilot-debug
