@@ -7,7 +7,9 @@
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Get a build](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml) · [Try the source](https://github.com/venkata-sai-01/VoicePilot/archive/refs/heads/main.zip) · [Help improve VoicePilot](CONTRIBUTING.md)
+[Download Android APK](https://github.com/venkata-sai-01/VoicePilot/raw/refs/heads/main/VoicePilot-0.2.apk) · [Download desktop ZIP](https://github.com/venkata-sai-01/VoicePilot/raw/refs/heads/main/VoicePilot-Desktop-0.2.zip) · [Verified build](https://github.com/venkata-sai-01/VoicePilot/actions/runs/51333505305) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+
+![VoicePilot desktop showing a two-step note and read-aloud plan](preview.png)
 
 VoicePilot turns a short spoken or typed instruction into actions you can inspect. No API key or paid account is required. Try **“Note buy coffee then read note”**. Review the two steps and click **Run next step** for each one.
 
@@ -19,7 +21,7 @@ VoicePilot turns a short spoken or typed instruction into actions you can inspec
 
 ## Desktop
 
-Download and extract the source. Open a terminal in the folder containing voicepilot.py and index.html. Use Python 3.10 or newer. There are no runtime packages to install.
+Download and extract the desktop ZIP. Open a terminal in the folder containing voicepilot.py and index.html. Use Python 3.10 or newer. There are no runtime packages to install.
 
 | System | Start command |
 | --- | --- |
@@ -40,7 +42,7 @@ Sequences support up to five steps using “then”, “తర్వాత” or
 
 ## Android
 
-1. Sign in to GitHub, open [Actions](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml) and choose a successful VoicePilot builds run. Under Artifacts download **VoicePilot-debug**, extract it and open app-debug.apk on your phone. The repository file VoicePilot.zip contains Android source.
+1. Download the debug APK above or get VoicePilot-debug from a successful Actions run. VoicePilot.zip contains Android source.
 2. Install only a build you trust. If a previous debug signature conflicts, uninstall the old test app first. This clears its settings. Revoke temporary installer access after installation.
 3. Choose English, తెలుగు or हिन्दी. Read the access notice. If comfortable, enable VoicePilot under Settings → Accessibility → Installed or downloaded apps. Check [Android’s restricted settings guidance](https://support.google.com/android/answer/12623953) if blocked.
 4. Return to the practice screen. In English, tap **Speak**, say **“Tap Practice”** and review the text. Tap **Run** within 15 seconds. Look for **“Tap worked”**. Hold Speak to move the button. Try “Go back”, “హోమ్” or “वापस” with the corresponding language selected.
