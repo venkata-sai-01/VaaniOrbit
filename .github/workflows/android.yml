@@ -1,5 +1,5 @@
-name: Android debug APK
-on: [push, workflow_dispatch]
+name: VoicePilot builds
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
       - name: Extract verified initial sources if needed
         if: hashFiles('settings.gradle') == ''
         run: |
-          echo "dbd6035bcebf78f5990439a7d0edf32f342da8a474e0017b69c31ff1dfe6759b  VoicePilot.zip" | sha256sum -c -
+          echo "868c447ddce6dc54017aa0c439625436f5f38523b3e153e71e0d29c3d5b8531e  VoicePilot.zip" | sha256sum -c -
           unzip -q VoicePilot.zip -d "$RUNNER_TEMP/source"
           cp -r "$RUNNER_TEMP/source/VoicePilot/"{app,tests,.gitignore,settings.gradle} .
       - uses: actions/setup-java@v4
@@ -37,3 +37,27 @@ jobs:
           name: VoicePilot-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python test_voicepilot.py
+      - run: python -m pip install playwright
+      - run: python -m playwright install chromium
+      - run: python test_ui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Desktop-${{ matrix.os }}
+          path: |
+            voicepilot.py
+            index.html
+            README.md
+            preview.png
