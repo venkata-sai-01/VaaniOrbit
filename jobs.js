@@ -9,13 +9,13 @@ function reviewJob(text,skills,min){
   const lower=pay?Number(pay[1]):null;
   const threshold=Number(min);
   if(!Number.isFinite(threshold)||threshold<0)throw Error('Check the salary threshold.');
-  const matched=[...new Set(skills.split(/[,\n]/).map(x=>x.trim()).filter(x=>x&&input.toLowerCase().includes(x.toLowerCase())))];
+  const matched=[...new Set(skills.split(/[,\n]/).map(x=>x.trim()).filter(x=>x&&new RegExp('(?:^|[^a-z0-9_+#])'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9_+#])','i').test(input)))];
   const flags=[bad.test(input)?'BCA exclusion detected':bca.test(input)?'BCA mentioned':'BCA unclear',
     batch.test(input)?'2027 mentioned':'Graduation year unclear',
     pay?('Listed pay starts at '+lower+' LPA'+(lower<threshold?' • below target':'')):'Pay unclear',
     /bengaluru|bangalore/i.test(input)?'Bengaluru mentioned':'Location needs review',
     'Matched skills • '+(matched.join(', ')||'none supplied or found')];
-  const candidate=!bad.test(input)&&bca.test(input)&&batch.test(input)&&lower!==null&&lower>=threshold;
+  const candidate=!bad.test(input)&&bca.test(input)&&batch.test(input)&&lower!==null&&lower>=threshold&&/bengaluru|bangalore/i.test(input)&&matched.length>0&&!/up to|upto|maximum|2027.{0,20}(?:excluded|not eligible|ineligible)/i.test(input);
   return {flags,candidate,matched,summary:(candidate?'Potential match — verify the full listing':'Review required')+'\n'+flags.join('\n')};
 }
 function prepareDraft(name,role,skills){

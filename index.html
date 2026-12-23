@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bridge="off" data-history="off" data-control="off"><meta charset="utf-8">
+<html lang="en" data-advanced="off" data-bridge="off" data-history="off" data-control="off"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VaaniOrbit • Command studio</title>
 <style>
@@ -9,12 +9,12 @@ header{position:sticky;top:0;z-index:5;background:#eff2ee;padding:10px 0}#stop{b
 <main>
 <header><div class="brand"><span class="logo">ıⅡı</span> VaaniOrbit</div><div class="meta" id="mode">Browser mode</div><button id="stop">■ Stop · Esc</button></header>
 <section><div class="wave" aria-hidden="true" id="wave"></div>
-<div class="tag">Command studio &nbsp; / &nbsp; 04</div>
+<div class="tag">Command studio &nbsp; / &nbsp; 05</div>
 <h1>Your next move</h1>
 <p>Speak or type a command. Connect steps with “then”.<br>Review the plan, then run one step or a whole routine.</p>
 <div class="line"><input id="command" aria-label="Command" maxlength="240" placeholder="Try “note Buy coffee then read note”"><button id="speak" class="lime">● Speak</button><button id="plan" class="dark">Preview →</button></div>
 <div class="row"><select id="lang" aria-label="Speech language"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option></select><label><input id="voice" type="checkbox"> Spoken feedback</label><label><input type="checkbox" id="hands"> Keep listening</label><span id="lights" aria-live="polite"></span></div>
-</section>
+<div id="audioPanel" hidden><nav><button class="lime" id="localMic">Whisper · 15s</button><button class="lime" id="say">Read note · Piper</button><button class="lime" id="mirror">WebRTC monitor</button></nav><video id="monitor" hidden muted autoplay playsinline style="width:100%"></video></div></section>
 <div class="grid"><aside><h2>Try a command</h2><div class="chips" id="examples"></div>
 <label for="note" class="tag">Scratchpad</label><textarea id="note" rows="3" placeholder="Notes stay here until you close this page."></textarea>
 <small>“Note” adds a line. “Read note” speaks the whole scratchpad.</small></aside>
@@ -22,10 +22,11 @@ header{position:sticky;top:0;z-index:5;background:#eff2ee;padding:10px 0}#stop{b
 <ol id="steps"></ol><nav><button id="run" class="dark" disabled>Run next step</button><button id="auto" class="lime" disabled>Run routine</button><button id="cancel">Cancel</button></nav><p id="status" role="status">Choose an example to see its steps.</p></aside></div>
 <aside class="tools">
 <div class="row"><h2>Screen guide</h2><span class="tag" id="state">Private · idle</span></div>
-<p>Ask about a shared window or create a plan from text. Requires a local Ollama model.</p>
+<p>Ask about a shared window or create a plan from text. Install the selected model first.</p>
+<label>Local model <select id="provider"><option value="qwen2.5vl:3b">Qwen 2.5 VL</option><option value="gemma3:4b">Gemma 3</option><option value="qwen3:4b">Qwen 3 · text only</option><option value="paddle">PaddleOCR</option><option value="icons">Icon detector</option><option value="florence">Florence 2</option><option value="ui-tars">UI-TARS · advice</option></select></label><br>
 <label for="goal">Your question or goal</label><input id="goal" maxlength="600" placeholder="Which control goes to the next page?">
 <nav><button class="dark" id="ask">Plan from text</button><button id="share">Choose a screen</button><button id="frame">Analyze once</button><button id="watch">Watch changes</button></nav>
-<small>Share only a non-sensitive window. Analysis sends a resized image to local Ollama. Watch checks for changes every 8 seconds, up to 30 checks. Suggested actions always need review.</small>
+<small>Share only a non-sensitive window. Analysis sends a resized image to the selected local provider. Watch checks for changes every 8 seconds, up to 30 checks. Suggested actions always need review.</small>
 <div class="stage" id="stage" hidden><video autoplay muted playsinline id="screen"></video><svg id="marker" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path id="arrow" stroke="#ffcb43" stroke-width="7" fill="none"/></svg><div id="pin" hidden></div></div>
 <output id="advice" aria-live="polite"></output><button id="accept" class="lime" hidden>Review suggested plan</button>
 </aside>
@@ -34,6 +35,7 @@ header{position:sticky;top:0;z-index:5;background:#eff2ee;padding:10px 0}#stop{b
 <p>Search for a role, paste the listing and compare it with your skills. The text checks are clues. Read the original criteria before applying.</p>
 <div class="row"><label>Search terms<input id="query" value="BCA 2027 fresher jobs in Bengaluru"></label><label>Minimum LPA<input id="salary" type="number" min="0" step="0.1" value="4.5"></label></div>
 <nav><button id="jobSearch">Preview web search</button><button id="sample">Load fictional listing</button></nav>
+<div id="extras" hidden><label>Extract skills locally <input type="file" id="cv" accept=".txt,.docx,.pdf"></label><nav><button id="graph">Check Bengaluru criteria</button></nav><output id="progress"></output></div>
 <label>Job description<textarea id="listing" rows="3" maxlength="40000" placeholder="Paste job details here"></textarea></label>
 <div class="row"><label>Verified skills from your résumé<input id="skills" placeholder="Python, SQL"></label><label>Role<input id="jobTitle" placeholder="Junior developer"></label></div>
 <nav><button class="dark" id="compare">Compare and draft</button><button id="resetJob">Clear</button></nav>
@@ -53,7 +55,7 @@ header{position:sticky;top:0;z-index:5;background:#eff2ee;padding:10px 0}#stop{b
 const $=id=>document.getElementById(id), bridge=document.documentElement.dataset.bridge==='on';
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const control=document.documentElement.dataset.control==='on';
-const direct=['observe','point','click','type','scroll'];
+const direct=['drag','shortcut','windows-labels','observe','point','click','type','scroll'];
 const post=(action,value='')=>fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-VaaniOrbit':'reviewed'},body:JSON.stringify({action,value})});
 if(control){
  $('driver').textContent='On · primary display';
@@ -73,19 +75,20 @@ function speak(text){
  speechSynthesis.cancel();const msg=new SpeechSynthesisUtterance(text);msg.lang=$('lang').value;speechSynthesis.speak(msg)
 }
 const aliases={'open calculator':'calculator','open editor':'editor','open files':'files','read note':'read','preview screen':'screen','క్యాలిక్యులేటర్ తెరువు':'calculator','నోట్ చదువు':'read','कैलकुलेटर खोलो':'calculator','नोट पढ़ो':'read'};
-const names={observe:'Read primary display',point:'Point to',click:'Click label',scroll:'Scroll',type:'Type into focused field',calculator:'Open Calculator',editor:'Open text editor',files:'Open file manager',read:'Read scratchpad aloud',screen:'Choose a screen to preview',note:'Append note',search:'Search Google'};
+const names={drag:'Drag 100 pixels',shortcut:'Shortcut','windows-labels':'List Windows buttons',observe:'Read primary display',point:'Point to',click:'Click label',scroll:'Scroll',type:'Type into focused field',calculator:'Open Calculator',editor:'Open text editor',files:'Open file manager',read:'Read scratchpad aloud',screen:'Choose a screen to preview',note:'Append note',search:'Search Google'};
 function parse(raw){
  if(!raw.trim()||raw.length>240)throw Error('Enter a command up to 240 characters.');
  const parts=raw.trim().split(/\s+(?:then|తర్వాత|फिर)\s+/i);
  if(parts.length>5)throw Error('Try up to five steps at a time.');
  return parts.map(part=>{
-  const input=part.match(/^(point|click|scroll|type)\s+(.+)$/i);
+  const input=part.match(/^(point|click|scroll|type|drag|shortcut)\s+(.+)$/i);
+  if(part.toLowerCase()==='windows labels'&&control)return {action:'windows-labels',value:''};
   if(input||part.toLowerCase()==='read screen'){
    if(!control)throw Error('Start the launcher with --control for desktop input.');
    const action=input?input[1].toLowerCase():'observe',value=input?input[2].trim():'';
    if(['click','point'].includes(action)&&!/^next$|^back$|^previous$|^help$|^home$|^view$|^about$|^practice$|^search$|^refresh$/i.test(value))throw Error('Unsupported navigation label.');
    if(action==='type'&&!/^[a-zA-Z0-9 ,.?!'-]{1,80}$/.test(value))throw Error('Use 1–80 simple English characters.');
-   return {action,value:action==='scroll'?value.toLowerCase():value}
+   return {action,value:['drag','shortcut','scroll'].includes(action)?value.toLowerCase():value}
   }
   const match=part.match(/^(note|search|గమనిక|వెతుకు|नोट|खोजो)\s+(.+)$/i);
   let action=aliases[part.toLowerCase()],value='';
@@ -123,6 +126,7 @@ try{steps=parse($('command').value);draw();status('Review the next action before
  catch(e){status(e.message)}
 }
 function stopScreen(){
+ window.endMirror?.();
  stopAnalysis();
  if(capture)capture.getTracks().forEach(t=>t.stop());capture=null;$('screen').srcObject=null;
  $('stage').hidden=true;$('pin').hidden=true;$('share').textContent='Choose a screen';
@@ -194,4 +198,4 @@ window.addEventListener('pagehide',()=>$('stop').click());
 for(const example of ['Note Buy coffee then read note','Find BCA 2027 jobs in Bengaluru','Ask AI Open files then calculator','Search Tirupati weather',...(bridge?['Open calculator','Open editor','Open files','Show my folders',...(control?['Read screen','Point Next']:[])]:[]),'Preview screen','గమనిక నమస్కారం','नोट नमस्ते']){
  const b=document.createElement('button');b.textContent=example;b.onclick=()=>{abortMic();$('command').value=example;preview()};$('examples').append(b)
 }
-</script><script src="studio.js"></script></html>
+</script><script src="studio.js"></script><script src="extra.js"></script></html>

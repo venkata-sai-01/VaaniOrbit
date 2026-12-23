@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
-with ZipFile('VaaniOrbit-Browser-0.4.zip') as archive, sync_playwright() as pw:
+with ZipFile('VaaniOrbit-Browser-0.5.zip') as archive, sync_playwright() as pw:
     assert archive.read('jobs.js').decode('utf-8').replace('\r\n','\n')==Path('jobs.js').read_text(encoding='utf-8')
     browser=pw.chromium.launch()
     page=browser.new_page()
@@ -25,5 +25,9 @@ with ZipFile('VaaniOrbit-Browser-0.4.zip') as archive, sync_playwright() as pw:
     assert not page.is_checked('#terms') and not page.evaluate('Boolean(window.sent)')
     page.set_content('<label>Name<input></label><label>Name<input></label>')
     assert page.evaluate('(fields)=>fillReviewed(fields)',fields)==[]
+    import career
+    page.set_content('<a href="https://example.org/apply">Apply now</a><label>Email<input type="email"></label>')
+    assert career.visible_links(page)==['https://example.org/apply']
+    assert career.inspect_form(page,fields)==['email']
     browser.close()
     print('Fictional listing and form passed. No submission.')

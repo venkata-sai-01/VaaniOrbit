@@ -36,7 +36,7 @@ def launch_args(action, system):
 def execute(action, value):
     if not isinstance(value, str) or len(value) > 240:
         raise ValueError("Invalid input")
-    if action in ("observe", "click", "point", "type", "scroll", "halt"):
+    if action in ("observe", "click", "point", "type", "scroll", "halt","drag","shortcut","windows-labels"):
         if "--control" not in sys.argv:
             raise ValueError()
         return vision.perform(action,value)
@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data.encode())
 
     def do_GET(self):
-        if self.headers.get("Host")==self.server.authority and self.path in ("/model.js","/studio.js","/jobs.js"):
+        if self.headers.get("Host")==self.server.authority and self.path in ("/model.js","/studio.js","/jobs.js","/extra.js"):
             return self.send_data(200,PAGE.with_name(self.path[1:]).read_text(encoding="utf-8"),"application/javascript")
         if self.headers.get("Host") != self.server.authority or self.path != "/":
             return self.send_data(404, "Unavailable")
@@ -83,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if self.path=="/analyze":
                 try:
-                    answer=assistant_core.ask(body["goal"],body.get("frame",""))
+                    answer=assistant_core.ask(body["goal"],body.get("frame",""),body.get("provider",assistant_core.MODEL))
                     return self.send_data(200,json.dumps(answer),"application/json")
                 except Exception:
                     return self.send_data(503,"Local AI unavailable or response invalid. Check Ollama and qwen2.5vl:3b, wait for any pending request, then retry.")

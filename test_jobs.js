@@ -7,3 +7,6 @@ for(const s of ['BCA not eligible. 2027. 7 LPA','BCA 2026. Python 5 LPA','BCA 20
  assert(!reviewJob(s,'',4.5).candidate,s);
 }
 console.log('Job review checks passed');
+
+assert.deepEqual(reviewJob('JavaScript MySQL C++','Java, SQL, C++',4.5).matched,['C++']);
+assert(!reviewJob('BCA 2027 Bengaluru Python up to 8 LPA','Python',4.5).candidate);

@@ -42,16 +42,22 @@ def validate(result):
     return dict(summary=summary.strip()[:1200],actions=actions,point=point)
 
 
-def ask(goal,frame=''):
+def ask(goal,frame='',provider=MODEL):
     if not isinstance(goal,str) or not 0<len(goal.strip())<=600 or not isinstance(frame,str):
         raise ValueError('Invalid request')
+    if provider in ('florence','ui-tars','icons','paddle'):
+        import devices
+        return devices.perception(provider,goal,frame)
+    if provider not in (MODEL,'gemma3:4b','qwen3:4b') or (frame and provider=='qwen3:4b'):
+        raise ValueError('Unsupported provider or mode')
     user={'role':'user','content':goal}
     if frame:
         if len(frame)>1600000 or not base64.b64decode(frame,validate=True).startswith(b'\xff\xd8\xff'):
             raise ValueError('Expected JPEG')
         user['images']=[frame]
-    payload={'model':MODEL,'stream':False,'messages':[{'role':'system','content':SYSTEM},user],
+    payload={'model':provider,'stream':False,'messages':[{'role':'system','content':SYSTEM},user],
              'format':SCHEMA,'options':{'temperature':0,'num_predict':320,'num_ctx':4096}}
+    if provider=='qwen3:4b':payload['think']=False
     if not BUSY.acquire(False):
         raise RuntimeError('Busy')
     conn=http.client.HTTPConnection('127.0.0.1',11434,timeout=115)

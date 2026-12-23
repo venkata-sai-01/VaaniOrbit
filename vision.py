@@ -10,9 +10,9 @@ TARGETS = {'next','back','previous','help','home','view','about','practice','sea
 
 
 def read_frame():
-    from PIL import ImageGrab
+    import devices
     import pytesseract
-    image = ImageGrab.grab()
+    image = devices.screenshot()
     data = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT, timeout=8)
     words = []
     for i,text in enumerate(data['text']):
@@ -46,13 +46,42 @@ def control(action,value):
     if action=='observe':
         _,words=read_frame()
         return 'Visible words • '+(' '.join(w[0] for w in words)[:800] or 'No clear text')
-    if action not in ('point','click','scroll','type') or not value:
+    if action=='windows-labels':
+        import devices
+        if STOP.wait(3):return 'Stopped'
+        return ', '.join(devices.windows_labels()) or 'No buttons detected'
+    if action not in ('point','click','scroll','type','drag','shortcut') or not value:
         raise ValueError()
     import pyautogui as gui
     gui.FAILSAFE=True
     gui.PAUSE=0.08
     if STOP.wait(3):
         return 'Stopped'
+    if action=='shortcut':
+        import sys
+        keys={'find':'f','select all':'a','zoom in':'=','zoom out':'-'}
+        if value not in keys:raise ValueError()
+        gui.hotkey('command' if sys.platform=='darwin' else 'ctrl',keys[value])
+        return 'Shortcut requested'
+    if action=='drag':
+        moves={'left':(-100,0),'right':(100,0),'up':(0,-100),'down':(0,100)}
+        if value not in moves:raise ValueError()
+        dx,dy=moves[value]
+        x,y=gui.position()
+        if not gui.onScreen(x+dx,y+dy):raise ValueError()
+        gui.mouseDown()
+        try:
+            for i in range(1,11):
+                if STOP.is_set():return 'Stopped'
+                gui.moveTo(x+dx*i//10,y+dy*i//10)
+        finally:
+            try:gui.mouseUp(_pause=False)
+            except gui.FailSafeException:
+                gui.FAILSAFE=False
+                try:gui.mouseUp(_pause=False)
+                finally:gui.FAILSAFE=True
+                raise
+        return 'Drag requested'
     if action=='type':
         if not re.fullmatch(r"[A-Za-z0-9 ,.?!'-]{1,80}",value):
             raise ValueError()

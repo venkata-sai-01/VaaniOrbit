@@ -16,7 +16,8 @@ if(historyEnabled){
  $('erase').hidden=false;$('historyInfo').textContent='Recent action categories. No transcripts, screen content or application details.';
  $('erase').onclick=()=>saveActivity('clear');saveActivity('');
 }
-function hideMarker(){$('pin').hidden=true;$('arrow').removeAttribute('d')}
+$('provider').onchange=stopAnalysis;
+function hideMarker(){$('marker').querySelectorAll('rect').forEach(node=>node.remove());$('pin').hidden=true;$('arrow').removeAttribute('d')}
 function markPoint(x,y){
  $('pin').hidden=false;$('pin').style.left=x/10+'%';$('pin').style.top=y/10+'%';
  const start=x>500?-110:110,offset=y>500?-90:90;
@@ -46,9 +47,14 @@ async function analyze(withScreen){
   if(!watching||frame!==lastImage){
    lastImage=frame;controller=new AbortController();$('state').textContent='Analyzing locally…';hideMarker();
    $('accept').hidden=true;proposed=[];
-   const result=await api('/analyze',{goal,frame},controller.signal);
+   const result=await api('/analyze',{goal,frame,provider:$('provider').value},controller.signal);
    if(ticket!==analysisEpoch)return;
    $('advice').textContent=result.summary;
+   for(const [x,y,w,h] of result.boxes||[]){
+     const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+     for(const [k,v] of Object.entries({x,y,width:w,height:h,stroke:'#ceff92','stroke-width':3,fill:'none'}))rect.setAttribute(k,v);
+     $('marker').append(rect)
+   }
    if(withScreen&&result.point.length===2)markPoint(...result.point);
    proposed=result.actions.map(action=>({action,value:'',predicted:true}));
    $('accept').hidden=!proposed.length||(!control&&proposed.some(s=>s.action==='observe'));

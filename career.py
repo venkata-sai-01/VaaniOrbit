@@ -1,6 +1,6 @@
 """Job workflow for a fresh, visible Playwright session. Never submits."""
 import re
-from html.parser import HTMLParser
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlparse,quote_plus
 from typing import TypedDict
@@ -24,15 +24,23 @@ def resume_text(path):
     p=Path(path).expanduser()
     if p.stat().st_size>5000000:
         raise ValueError('Use a file under 5 MB')
-    if p.suffix.lower()=='.pdf':
+    return extract_document(BytesIO(p.read_bytes()),p.suffix.lower()[1:])
+
+
+def extract_document(p,kind):
+    if kind=='pdf':
         from pypdf import PdfReader
         pdf=PdfReader(p)
         return '\n'.join((page.extract_text() or '') for page in pdf.pages[:10])[:50000]
-    if p.suffix.lower()=='.docx':
+    if kind=='docx':
+        from zipfile import ZipFile
+        with ZipFile(p) as z:
+            if sum(i.file_size for i in z.infolist())>30000000:raise ValueError()
+        p.seek(0)
         from docx import Document
         return '\n'.join(x.text for x in Document(p).paragraphs)[:50000]
-    if p.suffix.lower()=='.txt':
-        return p.read_text(encoding='utf-8')[:50000]
+    if kind=='txt':
+        return p.read().decode('utf-8')[:50000]
     raise ValueError('Use TXT, DOCX or a text-based PDF')
 
 

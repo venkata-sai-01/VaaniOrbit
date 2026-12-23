@@ -1,1 +1,1 @@
-{"manifest_version":3,"name":"VaaniOrbit • Job review","version":"0.4.0","description":"Review a visible vacancy and fill selected contact fields after confirmation.","permissions":["activeTab","scripting"],"action":{"default_popup":"popup.html"}}
+{"manifest_version":3,"name":"VaaniOrbit • Job review","version":"0.5.0","description":"Review a visible vacancy and fill selected contact fields after confirmation.","permissions":["activeTab","scripting"],"action":{"default_popup":"popup.html"}}
