@@ -40,13 +40,14 @@ function endScreen(){
   $('stream').srcObject=null;$('mark').hidden=true;$('share').textContent='Choose a screen or window'
 }
 function cancel(){
+  tracking=false;
   clearTimeout(timer);running=paused=false;steps=[];cursor=0;$('plan').hidden=true;
   $('pause').disabled=true;$('pause').textContent='Ⅱ Pause';$('run').disabled=false;
   $('title').textContent='What’s on your mind?'
 }
 let stopId=0;
 function stop(){
-  stopId++;cancel();endScreen();clearTimeout(reminder);window.speechSynthesis?.cancel();
+  unpair();stopId++;cancel();endScreen();clearTimeout(reminder);window.speechSynthesis?.cancel();
   const old=rec;rec=null;old?.abort();$('mic').classList.remove('live');tell('Stopped. Pending actions and reminders cleared.')
 }
 $('halt').onclick=stop;
@@ -73,7 +74,7 @@ $('resume').onchange=async()=>{
   const file=$('resume').files[0];if(!file)return;
   cancel();$('skills').value='';$('result').textContent='';
   if(file.size>500000||!file.name.toLowerCase().endsWith('.txt'))return tell('Choose a TXT file under 500 KB.');
-  const text=await file.text();if(file!==$('resume').files[0])return;
+  const text=await file.text();if(!text.trim())return tell('The text file is empty.');if(file!==$('resume').files[0])return;
   $('skills').value=reviewJob(text||' ','Python, SQL, Java, JavaScript, React, Git, HTML, CSS, C++, AWS, MySQL, Excel, Rust, Django, Flask, Kotlin',0).matched.join(', ');
   tell('Verify the extracted keywords before drafting.')
 };
@@ -135,7 +136,7 @@ function next(){
         $('note').value=prepareDraft('','the advertised position',info.matched);tab('notes')
       }
     }
-    cursor++;draw();record(action);level=1;
+    cursor++;draw();record(action);notifyPeer(cursor===steps.length?"Completed":"In progress");level=1;
     if(cursor<steps.length){
       tell('Step '+cursor+' of '+steps.length+' complete.');timer=setTimeout(next,2300)
     }else{
@@ -152,7 +153,7 @@ $('run').onclick=()=>{
 };
 $('pause').onclick=()=>{
   if(!running)return;
-  paused=!paused;clearTimeout(timer);$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';
+  paused=!paused;notifyPeer(paused?"Paused":"In progress");clearTimeout(timer);$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';
   if(paused)tell('Paused before the next step.');else next()
 };
 $('repeat').onclick=()=>last?preview(last):tell('Run a plan first.');
@@ -228,3 +229,84 @@ try{
   if(Array.isArray(saved)){$('remember').checked=true;prefs.forEach((id,i)=>$(id)[$(id).type==='checkbox'?'checked':'value']=saved[i])}
 }catch{}
 $('settings').onclose=storePrefs;$('language').onchange=storePrefs;
+
+// Pairing transports suggestions and coarse status only. Never run a received command.
+let peer,channel,side,pending='',tracking=false;
+$('pair').onclick=()=>$('devices').showModal();
+function unpair(){
+  const old=peer;peer=null;channel=null;side=null;pending='';tracking=false;
+  old?.close();
+  $('relay').hidden=$('inspect').hidden=true;
+  $('pair').textContent='Pair';$('remote').textContent='';
+  $('outgoing').value=$('incoming').value='';$('connection').textContent='Disconnected'
+}
+function notifyPeer(status){
+  if(side==='pc'&&tracking&&channel?.readyState==='open')channel.send(status);
+  if(status==='Completed')tracking=false
+}
+function bindChannel(c,p){
+  if(peer!==p||c.label!=='orbit'||channel){c.close();return}
+  channel=c;
+  c.onopen=()=>{
+    if(p!==peer)return;
+    $('connection').textContent='Connected';$('pair').textContent='Linked';
+    $('incoming').value=$('outgoing').value='';
+    $('relay').hidden=side!=='phone';$('remote').textContent='Device connected'
+  };
+  c.onclose=()=>{if(p===peer)unpair()};
+  c.onmessage=e=>{
+    if(peer!==p||typeof e.data!=='string'||e.data.length>400)return;
+    if(side==='phone'){
+      if(['In progress','Completed','Paused','Under review'].includes(e.data))$('remote').textContent='PC · '+e.data
+    }else if(!pending&&e.data.trim()){
+      pending=e.data.trim();$('remote').textContent='From phone · '+pending;$('inspect').hidden=false
+    }
+  }
+}
+$('inspect').onclick=()=>{
+  if(!pending||running)return tell('Finish or stop the current plan first.');
+  preview(pending);pending='';$('inspect').hidden=true;
+  tracking=steps.length>0;notifyPeer('Under review');$('remote').textContent='Review the proposed steps here.'
+};
+$('relay').onclick=()=>{
+  const text=$('cmd').value.trim();
+  if(side==='phone'&&channel?.readyState==='open'&&text&&text.length<=400){
+    channel.send(text);$('remote').textContent='Sent for review. No action authorized.'
+  }
+};
+function startPeer(role){
+  unpair();side=role;
+  const p=peer=new RTCPeerConnection({iceServers:[]});
+  p.onconnectionstatechange=()=>{if(p===peer&&['failed','closed','disconnected'].includes(p.connectionState))unpair()};
+  p.onicegatheringstatechange=()=>{
+    if(p===peer&&p.iceGatheringState==='complete'){
+      $('outgoing').value=btoa(JSON.stringify(p.localDescription));
+      $('connection').textContent='Code ready. Share only with your own device.'
+    }
+  };
+  $('connection').textContent='Preparing code…';
+  if(role==='pc')bindChannel(p.createDataChannel('orbit'),p);
+  else p.ondatachannel=e=>bindChannel(e.channel,p);
+  return p
+}
+async function pairStep(step){
+  try{
+    if(step==='offer'){
+      const p=startPeer('pc');await p.setLocalDescription(await p.createOffer());return
+    }
+    const data=JSON.parse(atob($('incoming').value.trim()));
+    if(data.type!==(step==='answer'?'offer':'answer')||typeof data.sdp!=='string'||/^m=(audio|video)/m.test(data.sdp))throw Error();
+    if(step==='answer'){
+      const p=startPeer('phone');await p.setRemoteDescription(data);await p.setLocalDescription(await p.createAnswer())
+    }else{
+      if(side!=='pc'||!peer)throw Error();
+      await peer.setRemoteDescription(data)
+    }
+  }catch{unpair();$('connection').textContent='Could not pair. Check the codes and start again on the PC.'}
+}
+for(const id of ['offer','answer','connect'])$(id).onclick=()=>pairStep(id);
+$('copyCode').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('outgoing').value);$('connection').textContent='Code copied.'}
+  catch{$('outgoing').select();$('connection').textContent='Copy the selected code.'}
+};
+$('disconnect').onclick=unpair;

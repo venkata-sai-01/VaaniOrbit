@@ -34,3 +34,5 @@ input:not([type=checkbox]),textarea{border:1px solid #dae1e9;background:#fafbfd;
 dialog{width:min(480px,95vw);color:inherit}dialog::backdrop{background:#0c1c33a8}#demo{width:min(960px,95vw)}#film{background:#121a27;aspect-ratio:16/9;margin-top:18px}button.close:not(.primary){float:right}
 [hidden]{display:none!important}
 @media(max-width:900px){main{display:block;max-width:650px;padding:8px 4%}aside{padding:18px}header{padding:15px 4%}nav{gap:2px}nav a{display:none}strong{font-size:18px;gap:6px}#orb{width:170px}#quick button,footer a{padding:7px;font-size:12px}#dock{margin:13px auto}#state{margin-bottom:12px}#movie{font-size:12px}#options{padding:8px}.tabs button{font-size:12px}#quick{gap:4px}}
+#remote{color:#155792;padding:0 8px}#devices{max-height:90vh;overflow:auto}#devices .row{gap:3px}#devices button{padding:8px 10px}#relay{margin-top:10px}
+@media(max-width:450px){header nav button{padding:7px;font-size:12px}header strong{font-size:16px}.logo{font-size:24px;width:28px;line-height:29px}#options{padding:6px}#devices .row{flex-wrap:wrap}}

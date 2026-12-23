@@ -53,3 +53,36 @@ with sync_playwright() as p:
     assert page.input_value('#note')==''
     print('Recording, job match, pause, history, narrow layout, stop and language checks passed')
     browser.close()
+
+# Two separate tabs exercise a real WebRTC channel with no remote execution.
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    context=browser.new_context()
+    pc,phone=context.new_page(),context.new_page()
+    for window in [pc,phone]:
+        window.goto(url)
+        window.click('#pair')
+    pc.click('#offer')
+    def transfer(a,b):
+        a.wait_for_function("document.getElementById('outgoing').value.length>0",timeout=12000)
+        b.fill('#incoming',a.input_value('#outgoing'))
+    transfer(pc,phone)
+    phone.click('#answer')
+    transfer(phone,pc)
+    pc.click('#connect')
+    for window in [pc,phone]:
+        expect(window.locator('#connection')).to_have_text('Connected',timeout=15000)
+        window.click('#devices .close')
+    phone.fill('#cmd','note Sent for review')
+    phone.click('#relay')
+    expect(pc.locator('#inspect')).to_be_visible()
+    assert not pc.input_value('#note')
+    pc.click('#inspect')
+    assert not pc.input_value('#note')
+    pc.click('#run')
+    expect(phone.locator('#remote')).to_contain_text('Completed')
+    assert pc.input_value('#note')=='Sent for review'
+    pc.click('#halt')
+    expect(phone.locator('#relay')).to_be_hidden(timeout=12000)
+    browser.close()
+    print('WebRTC proposal, review, status and disconnection passed')

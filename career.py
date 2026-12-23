@@ -105,6 +105,20 @@ def visible_links(page):
      .map(a=>a.href).slice(0,8)""")
 
 
+def offer_resume(form,target,resume,confirm=input):
+    path=Path(resume).resolve()
+    if form.url!=target or not target.startswith('https://'):return False
+    control=form.locator('input[type=file]:visible:enabled')
+    if control.count()!=1:return False
+    label=control.evaluate("""el => [el.name,el.id,el.getAttribute('aria-label'),el.labels?.[0]?.innerText].join(' ')""")
+    if not re.search(r'resume|résumé|curriculum|\bcv\b',label,re.I):return False
+    if confirm(f'Upload {path.name} to {urlparse(target).hostname}? This may share it immediately. Type UPLOAD: ')!='UPLOAD':
+        return False
+    if form.url!=target or control.count()!=1:return False
+    control.set_input_files(str(path),timeout=5000)
+    return True
+
+
 def launch(query,resume,minimum,location):
     from playwright.sync_api import sync_playwright,Error
     graph=workflow()
@@ -147,6 +161,7 @@ def launch(query,resume,minimum,location):
                 print('Site may save immediately.',values)
                 if input('Type FILL to share these values: ')!='FILL' or form.url!=target:continue
                 print('Fields changed:',inspect_form(form,values))
+                if offer_resume(form,target,resume):print('File selected. Verify the upload on the form.')
                 print('Review all fields. You choose whether to submit in the browser.')
                 if input('After your decision, type CHECK to read this page: ')=='CHECK':
                     print(urlparse(form.url).hostname,contact_status(form.locator('body').inner_text(timeout=5000)))

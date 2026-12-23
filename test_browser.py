@@ -29,5 +29,15 @@ with ZipFile('VaaniOrbit-Browser-0.5.zip') as archive, sync_playwright() as pw:
     page.set_content('<a href="https://example.org/apply">Apply now</a><label>Email<input type="email"></label>')
     assert career.visible_links(page)==['https://example.org/apply']
     assert career.inspect_form(page,fields)==['email']
+    page.route('https://example.org/apply',lambda r:r.fulfill(content_type='text/html',body='<label>Resume<input type=file></label>'))
+    page.goto('https://example.org/apply')
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as folder:
+        fixture=Path(folder)/'fiction.txt'
+        fixture.write_text('Synthetic example')
+        assert not career.offer_resume(page,page.url,fixture,lambda _: 'SKIP')
+        assert not career.offer_resume(page,'https://example.org/other',fixture,lambda _: 'UPLOAD')
+        assert career.offer_resume(page,page.url,fixture,lambda _: 'UPLOAD')
+        assert page.locator('input').evaluate('el=>el.files[0].name')=='fiction.txt'
     browser.close()
     print('Fictional listing and form passed. No submission.')
