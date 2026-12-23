@@ -1,53 +1,81 @@
-# VoicePilot for Android
+# VoicePilot  ·  0.2
 
-A push-to-talk Android 10+ prototype for one action at a time. It uses Android's speech recognition activity and accessibility controls. No AI account or API key is needed. This is an independent implementation inspired by voice control. It has no Skydive integration, visual reasoning, wake word or autonomous task chains.
+**Speak a command. Review the steps. Stay in control.**
 
-## Get a test build
+[![Build and tests](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml)
+[![Android](https://img.shields.io/badge/Android-10%2B-17665b)](#android)
+[![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
+[![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-If you have the source ZIP on Windows, extract it. To publish a new public repository, install Git and GitHub CLI, open PowerShell in the folder containing this README and run the commands below. Skip this block if the repository already exists. Check the account shown by gh before creating the repo. Use a fresh folder with only these project files.
+[Get a build](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml) · [Try the source](https://github.com/venkata-sai-01/VoicePilot/archive/refs/heads/main.zip) · [Help improve VoicePilot](CONTRIBUTING.md)
 
-```powershell
-gh auth login
-gh auth status
-gh auth setup-git
-git init -b main
-git add .github .gitignore app settings.gradle tests README.md
-git diff --cached --stat
-git commit -m "Add Android voice controls and debug build"
-gh repo create VoicePilot --public --source=. --remote=origin --push
+VoicePilot turns a short spoken or typed instruction into actions you can inspect. No API key or paid account is required. Try **“Note buy coffee then read note”**. Review the two steps and click **Run next step** for each one.
+
+| Platform | What you can do |
+| --- | --- |
+| Android 10+ | Launch installed apps by name, tap unique accessible labels, navigate, scroll and replace focused text |
+| Windows, macOS and desktop Linux | Launch Calculator, the text editor or file manager, search Google, write and read notes, mark a local screen preview |
+| Other browsers | Open index.html for notes and search. Speech and screen sharing depend on the browser. Native app control requires a supported platform. |
+
+## Desktop
+
+Download and extract the source. Open a terminal in the folder containing voicepilot.py and index.html. Use Python 3.10 or newer. There are no runtime packages to install.
+
+| System | Start command |
+| --- | --- |
+| Windows PowerShell | `py -3 voicepilot.py` |
+| macOS or Linux | `python3 voicepilot.py` |
+
+Your default browser opens a local page. If it does not open, copy the address printed in the terminal. Type a command or select a language and press **Speak**. The launcher accepts requests from its own local page. Close it with **Ctrl+C** in the terminal when finished.
+
+| Try saying | Result after confirmation |
+| --- | --- |
+| Open calculator then open files | Review and launch one app at a time |
+| Search Python tutorials | Send a search to Google in your browser |
+| గమనిక నమస్కారం | Append a Telugu greeting |
+| नोट नमस्ते | Append a Hindi greeting |
+| Preview screen | Choose what to share. Click the video to place a marker inside the preview |
+
+Sequences support up to five steps using “then”, “తర్వాత” or “फिर”. Press **Esc** while the page has focus to end preview and clear pending steps. Stop cannot undo a completed action. Linux needs an installed calculator or text editor from the supported list in voicepilot.py and xdg-open for files.
+
+## Android
+
+1. Sign in to GitHub, open [Actions](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml) and choose a successful VoicePilot builds run. Under Artifacts download **VoicePilot-debug**, extract it and open app-debug.apk on your phone. The repository file VoicePilot.zip contains Android source.
+2. Install only a build you trust. If a previous debug signature conflicts, uninstall the old test app first. This clears its settings. Revoke temporary installer access after installation.
+3. Choose English, తెలుగు or हिन्दी. Read the access notice. If comfortable, enable VoicePilot under Settings → Accessibility → Installed or downloaded apps. Check [Android’s restricted settings guidance](https://support.google.com/android/answer/12623953) if blocked.
+4. Return to the practice screen. In English, tap **Speak**, say **“Tap Practice”** and review the text. Tap **Run** within 15 seconds. Look for **“Tap worked”**. Hold Speak to move the button. Try “Go back”, “హోమ్” or “वापस” with the corresponding language selected.
+5. Disable the service in Accessibility after use. “Type” replaces the whole focused field. Avoid passwords, payments, permissions and private screens.
+
+For a local build, extract VoicePilot.zip and follow the included Android README. The repository workflow uses JDK 17, Android SDK 35 and Gradle 8.9.
+
+## How actions work
+
+```mermaid
+flowchart TD
+    A[Speech or text] --> B[Match supported commands]
+    B --> C{Review next step}
+    C -->|Cancel| D[Clear pending actions]
+    C -->|Android| E[Accessibility action]
+    C -->|Desktop| F[Local launcher or browser]
+    E --> G[Check the visible result]
+    F --> G
+    G -->|More desktop steps| C
 ```
 
-If Git asks for your identity, configure your Git name and verified or GitHub noreply email, then retry the commit before creating the repo. If the name is already taken, choose a new name. Never push to an unrelated repo.
+The command parser is rule-based. The preview stays local and does not drive the pointer or interpret pixels. Android runs one action at a time. Speech providers may process audio or spoken text online. VoicePilot does not record sessions. The desktop activity list stays in memory. The launch result means the request was dispatched, not that an app finished opening.
 
-1. Open the repository on GitHub. Select Actions → Android debug APK → the run for your commit. If Actions is disabled, review the workflow before enabling it and starting Run workflow.
-2. Wait for a green check. Download VoicePilot-debug under Artifacts while signed in. Extract the ZIP and copy app-debug.apk to your phone. A failed build has no usable APK. Inspect the failed step's log.
-3. Alternatively, install JDK 17, Gradle 8.9 and Android SDK platform 35 with build tools 35.0.0. Set ANDROID_HOME to the SDK directory. Run `gradle :app:assembleDebug` at the project root. Find the APK in app/build/outputs/apk/debug. No Gradle wrapper is bundled.
-4. On your unlocked phone, open only the APK built from your reviewed source. If you trust the build, allow installation for that file manager temporarily and revoke it afterwards. A new CI runner can sign with a different debug key. Uninstall the old test build first if Android reports a signature mismatch.
+## Build with us
 
-## First session
+[Contribution guide](CONTRIBUTING.md) · [Open issues](https://github.com/venkata-sai-01/VoicePilot/issues) · [Report a problem](https://github.com/venkata-sai-01/VoicePilot/issues/new)
 
-1. Open VoicePilot. Review the access notice. Tap Enable or disable in Accessibility. Under downloaded or installed apps, select VoicePilot and enable the service only if comfortable with its access. If Android blocks restricted settings, stop and review [Android's guidance](https://support.google.com/android/answer/12623953).
-2. Return to VoicePilot. A floating Speak button should appear. Hold it to move it between sides. Tap it and say “Tap Practice” in English. Allow your speech provider to use the microphone if prompted.
-3. Check the preview and current screen. Tap Run within 15 seconds. Expect “Tap worked”. Cancel discards the action. Repeat with each test below.
-4. Turn VoicePilot off in Accessibility after testing. The floating control should disappear. Uninstall from Android Settings to remove the app.
+The most useful reports include your OS, speech language, a fictional command, expected behavior and observed behavior. Remove personal data. The next priorities are broader command vocabularies, physical device testing and accessible feedback. If the project helps you, star it or share a reproducible example.
 
-| Say | Expected after Run |
-| --- | --- |
-| Open Calculator | Launches an installed app with that exact launcher name |
-| Go home | Shows the launcher |
-| Recent apps | Opens the overview |
-| Go back | Performs Android Back |
-| Scroll down or Scroll up | Moves a single accessible scroll area forward or backward |
-| Tap Practice | Activates a unique visible clickable label in VoicePilot |
-| Type Hello Tirupati | Replaces all text in the focused practice field. Tap the field first |
+## Design references
 
-## Checks and limitations
+Independent implementation. These projects informed design choices. Their engines and branding are not bundled.
 
-- Run `bash tests/run.sh` using JDK 17 and Bash. The checks cover parsing and exact labels. The workflow also compiles the Android APK. Device tests remain manual.
-- Test Cancel and the 15-second timeout with Go home. Neither should navigate. Say “send message” and verify no action runs. Check that duplicate labels are refused.
-- If speech fails, check that an English speech recognizer is installed and enabled. It may require network access. VoicePilot itself declares no internet or microphone permission and does not save transcripts. The external speech provider may process audio online.
-- Accessibility can inspect other apps and act on your behalf. Never use this on payment, password, permission or other sensitive screens. A confirmed tap can have real consequences. The app checks for a locked device and skips fields marked as passwords. Screen content can change before Run.
-- A changed window, multiple scroll containers, missing accessibility labels or a very large screen tree may prevent actions. Some phones restrict overlays or activity launches. Try the practice screen first.
-- Development plan: verify the APK build, test the practice screen on a real phone, then check navigation in Calculator and a long list. Record Android version, recognizer and pass/fail per command before adding Telugu aliases or multi-step actions.
-
-[Android accessibility service reference](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService) · [Voice input reference](https://developer.android.com/reference/android/speech/RecognizerIntent)
+- [Opensky](https://github.com/saadkamal/opensky) inspired voice and text entry.
+- [Freefall](https://github.com/walidboulanouar/freefall) inspired separating input and action execution.
+- [Browser Use](https://github.com/browser-use/browser-use) inspired browser task feedback.
+- [DeskDive](https://github.com/lymvista/DeskDive) inspired explicit confirmation and interruption.
+- [Parachute](https://github.com/arpitjain099/parachute) inspired local command processing.

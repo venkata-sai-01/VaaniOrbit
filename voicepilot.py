@@ -1,0 +1,95 @@
+"""VoicePilot desktop. Start with Python 3.10+ and stop with Ctrl+C."""
+import json
+import platform
+import shutil
+import subprocess
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote_plus
+
+PAGE = Path(__file__).with_name("index.html")
+APPS = {
+    "Windows": {"calculator": ["calc.exe"], "editor": ["notepad.exe"], "files": ["explorer.exe"]},
+    "Darwin": {"calculator": ["open", "-a", "Calculator"], "editor": ["open", "-a", "TextEdit"], "files": ["open", str(Path.home())]},
+    "Linux": {"calculator": ["gnome-calculator", "kcalc", "mate-calc", "xcalc"],
+              "editor": ["gnome-text-editor", "gedit", "kate", "mousepad", "xed"],
+              "files": ["xdg-open", str(Path.home())]}
+}
+
+
+def launch_args(action, system):
+    args = APPS.get(system, {}).get(action)
+    if not args:
+        raise ValueError("Unsupported action")
+    if system == "Linux" and action != "files":
+        for app in args:
+            if shutil.which(app):
+                return [app]
+        raise OSError("No matching installed application")
+    return args
+
+
+def execute(action, value):
+    if not isinstance(value, str) or len(value) > 240:
+        raise ValueError("Invalid input")
+    if action == "search" and value.strip():
+        if not webbrowser.open_new_tab("https://www.google.com/search?q=" + quote_plus(value)):
+            raise OSError("Browser unavailable")
+        return "Sent search to the default browser"
+    if value or not isinstance(action, str):
+        raise ValueError("Unsupported input")
+    subprocess.Popen(launch_args(action, platform.system()), shell=False)
+    return "Launch requested for " + action
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send_data(self, status, data, mime="text/plain"):
+        self.send_response(status)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+        self.end_headers()
+        self.wfile.write(data.encode())
+
+    def do_GET(self):
+        if self.headers.get("Host") != self.server.authority or self.path != "/":
+            return self.send_data(404, "Unavailable")
+        self.send_data(200, PAGE.read_text(encoding="utf-8").replace('data-bridge="off"', 'data-bridge="on"'), "text/html")
+
+    def do_POST(self):
+        host = self.server.authority
+        if (self.path != "/run" or self.headers.get("Host") != host or
+                self.headers.get("Origin") != "http://" + host or
+                self.headers.get("Content-Type") != "application/json" or
+                self.headers.get("X-VoicePilot") != "reviewed"):
+            return self.send_data(403, "Request declined")
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 4096:
+                raise ValueError()
+            body = json.loads(self.rfile.read(size))
+            result = execute(body["action"], body["value"])
+        except (ValueError, TypeError, KeyError, UnicodeError, OSError):
+            return self.send_data(400, "Action unavailable. Check that the app is installed.")
+        self.send_data(200, result)
+
+
+def server():
+    instance = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    instance.authority = "127.0.0.1:" + str(instance.server_port)
+    return instance
+
+
+if __name__ == "__main__":
+    with server() as http:
+        url = "http://" + http.authority
+        print("VoicePilot • Open", url, "• Ctrl+C to stop", flush=True)
+        webbrowser.open(url)
+        try:
+            http.serve_forever()
+        except KeyboardInterrupt:
+            pass
