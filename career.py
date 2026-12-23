@@ -164,7 +164,20 @@ def launch(query,resume,minimum,location):
                 if offer_resume(form,target,resume):print('File selected. Verify the upload on the form.')
                 print('Review all fields. You choose whether to submit in the browser.')
                 if input('After your decision, type CHECK to read this page: ')=='CHECK':
-                    print(urlparse(form.url).hostname,contact_status(form.locator('body').inner_text(timeout=5000)))
+                    host=urlparse(form.url).hostname
+                    outcome=contact_status(form.locator('body').inner_text(timeout=5000))
+                    print(host,outcome)
+                    if input('Type SAVE to log only the host, time and status in your local profile: ')=='SAVE':
+                        import sqlite3
+                        folder=Path.home()/'.vaaniorbit'
+                        folder.mkdir(mode=0o700,exist_ok=True)
+                        db=sqlite3.connect(folder/'receipts.sqlite3')
+                        try:
+                            with db:
+                                db.execute('CREATE TABLE IF NOT EXISTS receipts (at TEXT,host TEXT,status TEXT)')
+                                db.execute("INSERT INTO receipts VALUES(datetime('now'),?,?)",(host,outcome))
+                        finally:db.close()
+                        print('Saved locally')
         finally:browser.close()
 
 

@@ -30,3 +30,7 @@ Use `python test_core.py` and `node test_jobs.js` for local planner, history and
 Edit the root files listed in source_layout.json, then run `python assemble.py` and refresh the corresponding ZIP from assembled. Use the extracted Android project for Gradle builds. After installing advanced.txt and Playwright Chromium, run `python -m unittest test_gateway test_career` and `python test_advanced.py`. For the native shell, install the Tauri 2 platform prerequisites, Node 22, Rust and Pillow, then run `python build_launcher.py`, `cargo test --release` and `cargo build --release`.
 
 Useful first PRs include a fictional mixed-salary listing test, a screen-reader test for keyboard navigation or a device report for Android Screen activity. Include reproducible steps and remove identifying information.
+
+## Web and local tools
+
+Install Playwright and its Chromium browser, then run `python test_web.py` from the repository root. It records a fictional walkthrough and tests interruption, language parsing, 375px layout and a two-tab WebRTC exchange. Use `python test_coach.py` with Pillow for simulated screen checks and `python test_workbench.py` with office.txt installed to reopen the generated files. Physical device testing is welcome. Never include private pairing codes or real applications in a report.

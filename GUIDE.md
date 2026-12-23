@@ -1,4 +1,4 @@
-# VaaniOrbit 0.5 · Operator guide
+# VaaniOrbit 0.6 · Operator guide
 
 ## First five minutes
 
@@ -78,3 +78,29 @@ For a separate opt-in export, inspect schema.sql and run it once in your own new
 ## Android screen activity
 
 Choose Screen activity and approve a share. Android MediaProjection samples brightness changes for up to one minute. Stop from the app, system indicator or notification. This experiment has no semantic vision model and uses a separate permission from accessibility controls.
+
+## Web studio 0.6
+
+Open [VaaniOrbit](https://vaaniorbit.vercel.app) on your phone or computer. Select **Demo video** for the recorded 23-second example. For a hands-on test, choose **Try an example**, **Compare & draft**, then **Run plan**. Press **Pause** between steps, inspect the results and resume. The document can be edited, read aloud and downloaded as TXT. Clear removes work from the current tab.
+
+- Press the microphone and try “note Practice Python”, “గమనిక రేపు చదవాలి” or “नोट कल पढ़ना” with the matching language. Speech recognition depends on browser support and can send audio to the browser provider. The optional wake phrase filters recognized transcripts while listening. It does not listen in the background.
+- Search opens a Google query in a separate tab after review. The browser studio cannot read search results from other tabs. Paste the listing and import a TXT résumé, or use the separate desktop career tool for PDF and DOCX.
+- History lists completed steps while the tab is open. A one-time reminder runs only in this tab and may be delayed by browser sleep. Stop cancels reminders. Only voice settings can be saved across reloads, with permission.
+- Screen preview requires browser support and explicit selection. It checks for pixel changes and allows manual markers. Use coach.py for model-based guidance. The website cannot operate OS settings, launch local apps or attach files to another site.
+
+### Phone to PC
+
+Open the site on both devices. Use **Pair** on a trusted network. Create an offer on the PC, privately transfer the full outgoing code to the phone and select **Make answer** there. Transfer the phone's answer back into the PC's incoming box and select **Connect**. Keep both tabs open. Codes contain network information. Verify the recipient and never post them publicly.
+
+The phone can send a spoken or typed proposal. On the PC, choose **Review incoming command** and inspect the steps before pressing **Run plan**. The WebRTC data channel returns basic progress only. No remote desktop, audio or video is transmitted. Select **Disconnect** or **Stop** to end pairing. No relay is configured, so different networks, guest Wi-Fi or browser privacy settings can prevent a connection.
+
+### Local tools
+
+- For office exports run `python -m pip install -r office.txt` then `python workbench.py outline.txt --office new-folder`. Use a UTF-8 title line followed by one paragraph per line. The tool creates a Word report, a workbook with a word-count chart and a presentation. It accepts up to 50 nonempty lines of 500 characters each. Slides use the first ten sections and up to 240 characters each. Existing folders are refused.
+- For local code suggestions run `python workbench.py example.py --review deepseek-r1:7b` or select qwen3:4b with Ollama. For a running local llama.cpp server at 127.0.0.1 port 8080 use `--review llama.cpp`. The tool sends the chosen file to that local server and prints suggestions. Inspect code yourself before changing or running it.
+- For screen coaching install mss and Pillow, then run `python coach.py` to list displays. Start Ollama with qwen2.5vl:3b and run `python coach.py --monitor 1 --count 5 --goal "Explain the next step"`. Type SHARE only after hiding private windows. Ctrl+C stops sampling. The tool skips unchanged samples and never sends pointer input. Keep the input controller on a single primary display.
+- The desktop career tool now asks for a separate UPLOAD confirmation if it finds one visible file field marked for a résumé. A site may immediately receive the file. After a manual submission, CHECK reads page text. SAVE stores just the hostname, UTC time and status message in ~/.vaaniorbit/receipts.sqlite3. Delete that database separately to erase those entries. Verify receipts on the employer site.
+
+### Hosting
+
+The website is a static build. Run `node build-site.mjs` then `python -m http.server 8080 --bind 127.0.0.1 --directory public` and open http://127.0.0.1:8080. Vercel uses vercel.json. The production project was deployed from the web files directly. Future GitHub pushes require redeployment unless you connect Git integration. For Docker use `docker build -t vaaniorbit-web .` then `docker run --rm -p 127.0.0.1:8080:8080 vaaniorbit-web`. Native desktop, Android and AI providers run separately. The Docker recipe has not been runtime-tested.

@@ -1,4 +1,4 @@
-# VaaniOrbit 0.5 · Implementation map
+# VaaniOrbit 0.6 · Implementation map
 
 This is an independent command assistant. No proprietary model or service is included.
 
@@ -61,3 +61,9 @@ The React launcher uses Tauri and Rust to start or stop a Python process beside 
 The gateway adds short recordings, local WAV synthesis, résumé extraction and WebSocket matching. In career.py, LangGraph separates résumé term extraction from vacancy checks. Playwright runs in a fresh context. A separate Chrome extension shares the contact-field helper in jobs.js. No model response can authorize a form submission.
 
 Android uses a Java command handler and a Kotlin Compose screen for the MediaProjection experiment. The accessibility service and capture service have separate lifecycles. Desktop WebRTC uses same-browser loopback. The app has no remote-control endpoint. See GUIDE.md for optional dependencies and data retention.
+
+## Web and desktop tools in 0.6
+
+The static web build includes only studio.html (as index.html), studio.css, web.js, jobs.js, model.js and the MP4. Browser speech input and the command parser prepare a plan. A user gesture starts the approved steps. The PC and phone tabs optionally exchange text suggestions and coarse progress over a manually paired WebRTC data channel. Received text is displayed as text and needs local review. The peer cannot invoke the local Python server.
+
+The desktop tools are standalone entry points. workbench.py exports an outline or requests local source review. coach.py samples a selected display for advice without input permission. career.py has separate gates for contact fill, document selection and optional receipt storage. See GUIDE.md for setup and limits.

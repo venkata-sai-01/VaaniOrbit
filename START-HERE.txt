@@ -1,4 +1,4 @@
-VaaniOrbit 0.5 | Desktop
+VaaniOrbit 0.6 | Desktop
 
 1. Extract this ZIP. Keep the files together. Install Python 3.10 or newer.
 2. Open PowerShell or a terminal in this folder.

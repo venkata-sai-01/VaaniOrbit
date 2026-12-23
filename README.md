@@ -1,15 +1,28 @@
-# VaaniOrbit  ·  0.5
+# VaaniOrbit  ·  0.6
 
-**Say what you need. Check the plan. Let a routine run.**
+**[Open the live workspace](https://vaaniorbit.vercel.app) · [Watch the 23-second demo](https://vaaniorbit.vercel.app/walkthrough.mp4) · [Get started](GUIDE.md#web-studio-06)**
+
+Speak or type a command, check the steps and decide when to run them. Try **Try an example → Compare & draft → Run plan** to prepare an editable application with fictional data. The website runs in your browser. Install the local tools for computer input and model-based screen guidance.
 
 [![Build and tests](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml)
 [![Android](https://img.shields.io/badge/Android-10%2B-17665b)](#android)
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.5.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51397194395) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.5.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.6.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.6.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
-![VaaniOrbit command studio with a two-step plan](preview.png)
+[![The browser workspace with a fictional job listing](web-preview.jpg)](https://vaaniorbit.vercel.app)
+
+## New in 0.6
+
+- Pair two browsers, send a text or voice command for PC review, pause between steps and monitor progress. The browser site never controls the operating system.
+- Import TXT skills, draft an application, download notes and set one-time reminders while the tab stays open.
+- Use the [local tools](GUIDE.md#local-tools) for Word, Excel and PowerPoint exports, code suggestions, monitor selection and separately approved résumé uploads.
+- [Browser checks](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) exercise Chromium on a narrow viewport and connect two browser tabs. Microphone quality, physical phone pairing and multi-display hardware remain unverified. Android and the browser extension remain at 0.5.
+
+### Desktop studio
+
+![Desktop command studio with a two-step plan](preview.png)
 
 Try **“Note buy coffee then read note”**. Select **Preview**, check both steps and choose **Run routine**. You can also run each step separately. The desktop planner handles up to five actions connected by “then”, “తర్వాత” or “फिर”.
 
@@ -120,4 +133,4 @@ For opt-in local history, start `python orbit.py --history`. This stores up to 1
 
 [Workflow runs](https://github.com/venkata-sai-01/VaaniOrbit/actions) · [Beginner tasks](https://github.com/venkata-sai-01/VaaniOrbit/issues) · [Testing guide](CONTRIBUTING.md)
 
-VaaniOrbit was formerly VoicePilot. Files with that name and 0.3 or 0.4 packages are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.
+VaaniOrbit was formerly VoicePilot. Files with that name and older desktop packages are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.
