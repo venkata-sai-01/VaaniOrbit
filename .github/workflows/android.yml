@@ -1,4 +1,4 @@
-name: VoicePilot builds
+name: VaaniOrbit builds
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -10,9 +10,9 @@ jobs:
       - name: Extract verified initial sources if needed
         if: hashFiles('settings.gradle') == ''
         run: |
-          echo "868c447ddce6dc54017aa0c439625436f5f38523b3e153e71e0d29c3d5b8531e  VoicePilot.zip" | sha256sum -c -
-          unzip -q VoicePilot.zip -d "$RUNNER_TEMP/source"
-          cp -r "$RUNNER_TEMP/source/VoicePilot/"{app,tests,.gitignore,settings.gradle} .
+          echo "9c773ef7d82cf59dab16231977fe3d0aa11b9a1a5fa05239c9924b0341f2c45a  VaaniOrbit.zip" | sha256sum -c -
+          unzip -q VaaniOrbit.zip -d "$RUNNER_TEMP/source"
+          cp -r "$RUNNER_TEMP/source/VaaniOrbit/"{app,tests,.gitignore,settings.gradle} .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,7 +34,7 @@ jobs:
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep "launchable-activity: name='in.voicepilot.mobile.Home'"
       - uses: actions/upload-artifact@v4
         with:
-          name: VoicePilot-debug
+          name: VaaniOrbit-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -49,7 +49,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python test_voicepilot.py
+      - run: python test_orbit.py
+      - run: node test_inference.js
       - run: python -m pip install playwright
       - run: python -m playwright install chromium
       - run: python test_ui.py
@@ -57,7 +58,21 @@ jobs:
         with:
           name: Desktop-${{ matrix.os }}
           path: |
-            voicepilot.py
+            orbit.py
+            model.js
+            vision.py
+            requirements.txt
             index.html
             README.md
             preview.png
+  visual-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr xvfb xauth
+      - run: python -m pip install -r requirements.txt
+      - run: xvfb-run -a python test_vision.py --isolated
