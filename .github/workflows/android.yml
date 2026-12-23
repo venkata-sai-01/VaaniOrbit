@@ -10,7 +10,7 @@ jobs:
       - name: Extract verified initial sources if needed
         if: hashFiles('settings.gradle') == ''
         run: |
-          echo "9c773ef7d82cf59dab16231977fe3d0aa11b9a1a5fa05239c9924b0341f2c45a  VaaniOrbit.zip" | sha256sum -c -
+          echo "7757c1c44cb86331b45b283512b55de54fd657c0b62e8b86cb6f007ecf34f5e9  VaaniOrbit.zip" | sha256sum -c -
           unzip -q VaaniOrbit.zip -d "$RUNNER_TEMP/source"
           cp -r "$RUNNER_TEMP/source/VaaniOrbit/"{app,tests,.gitignore,settings.gradle} .
       - uses: actions/setup-java@v4
@@ -50,15 +50,21 @@ jobs:
         with:
           python-version: '3.12'
       - run: python test_orbit.py
+      - run: python test_core.py
+      - run: node test_jobs.js
       - run: node test_inference.js
       - run: python -m pip install playwright
       - run: python -m playwright install chromium
       - run: python test_ui.py
+      - run: python test_browser.py
       - uses: actions/upload-artifact@v4
         with:
           name: Desktop-${{ matrix.os }}
           path: |
             orbit.py
+            assistant_core.py
+            studio.js
+            jobs.js
             model.js
             vision.py
             requirements.txt
@@ -76,3 +82,21 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr xvfb xauth
       - run: python -m pip install -r requirements.txt
       - run: xvfb-run -a python test_vision.py --isolated
+  local-vision:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vision-test]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - name: Start local Ollama for generated test images
+        run: |
+          docker run -d --name orbit-model -p 127.0.0.1:11434:11434 ollama/ollama
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:11434/
+          docker exec orbit-model ollama pull qwen2.5vl:3b
+      - run: python test_local_model.py
+      - if: always()
+        run: docker rm -f orbit-model || true
