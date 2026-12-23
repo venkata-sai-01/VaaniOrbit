@@ -310,3 +310,9 @@ $('copyCode').onclick=async()=>{
   catch{$('outgoing').select();$('connection').textContent='Copy the selected code.'}
 };
 $('disconnect').onclick=unpair;
+
+$('laptop').onclick=()=>{
+  $('laptopGuide').showModal();
+  $('desktopMovie').play().catch(()=>tell('Press play to view the desktop recording.'))
+};
+$('laptopGuide').onclose=()=>$('desktopMovie').pause();

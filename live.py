@@ -109,7 +109,7 @@ class Panel:
     def practice(self):
         if self.busy:return
         w=tk.Toplevel(self.root)
-        w.title('Practice • VaaniOrbit')
+        w.title('Practice - VaaniOrbit')
         width=max(390,min(640,self.root.winfo_screenwidth()-450))
         w.geometry(f'{width}x400+12+60')
         w.configure(bg='white')

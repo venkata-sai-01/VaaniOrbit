@@ -1,3 +1,13 @@
+VaaniOrbit Live 0.7 | Windows 11 and Linux X11
+
+1. Extract all files together.
+2. On Windows install Python 3.12 with Tk and py launcher, then open Start-Live.cmd.
+3. Select Practice. Select Pin in 4s and click the empty practice field.
+4. Preview steps. Run approved plan. Focus that field again within four seconds.
+5. Keep the mouse still until Complete appears. Stop releases the preview.
+
+Read LIVE.md before using real windows. Enable-Whisper.cmd is optional.
+
 VaaniOrbit 0.6 | Desktop
 
 1. Extract this ZIP. Keep the files together. Install Python 3.10 or newer.

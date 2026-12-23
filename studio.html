@@ -5,7 +5,7 @@
 <meta name="description" content="Plan by voice, compare a job listing and draft a document in your browser. Try a recorded walkthrough or get the desktop and Android apps.">
 <link rel="stylesheet" href="studio.css">
 </head><body>
-<header><strong><i class="logo">∿</i> VaaniOrbit</strong><nav><button id="movie">▷ &nbsp; Demo video</button><a href="https://github.com/venkata-sai-01/VaaniOrbit">GitHub ↗</a><button id="pair">Pair</button><button id="options" aria-label="Settings">⚙</button></nav></header>
+<header><strong><i class="logo">∿</i> VaaniOrbit</strong><nav><button id="laptop" class="primary">Laptop</button><button id="movie">▷ &nbsp; Demo video</button><a href="https://github.com/venkata-sai-01/VaaniOrbit">GitHub ↗</a><button id="pair">Pair</button><button id="options" aria-label="Settings">⚙</button></nav></header>
 <main>
 <section class="stage">
 <div class="tag"><b></b> Browser session</div>
@@ -47,5 +47,17 @@
 <div class="row"><button id="copyCode">Copy code</button><button id="disconnect">Disconnect</button></div>
 <output id="connection">Disconnected</output><p>On the phone, enter a command by voice or text, then press Send to PC. The PC must review it. Only task status is shared back. Stop disconnects both ends.</p>
 </dialog>
+<dialog id="laptopGuide"><button class="close">Close</button>
+<h2>VaaniOrbit Live</h2>
+<p>See the floating panel type, find a button and check the result in a disposable Linux desktop.</p>
+<video id="desktopMovie" controls playsinline preload="none" src="laptop.mp4"></video>
+<h3>Try it on Windows 11</h3>
+<ol><li>Install Python 3.12 with Tk and the Python launcher. Extract the desktop ZIP.</li>
+<li>Double-click <strong>Start-Live.cmd</strong> and let setup finish. Choose Practice.</li>
+<li>Click Pin in 4s and focus the empty field in the practice window. Preview the steps.</li>
+<li>Run the approved plan. Focus that field again within four seconds. Leave the mouse still. Press Esc to stop.</li></ol>
+<p>Control runs locally on your laptop. The website cannot access your desktop apps. For local speech, run Enable-Whisper.cmd separately.</p>
+<a class="primary" href="https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.7.zip">Download desktop ZIP</a>
+<a href="https://github.com/venkata-sai-01/VaaniOrbit/blob/main/LIVE.md">Full guide ↗</a></dialog>
 <dialog id="demo"><button class="close">Close</button><h2>From a listing to a draft</h2><video controls playsinline preload="none" id="film" src="walkthrough.mp4"></video><p>Silent recording with fictional data. Load the example, review the two steps, run the comparison and check the editable draft.</p></dialog>
 <script src="jobs.js"></script><script src="model.js"></script><script src="web.js"></script></body></html>

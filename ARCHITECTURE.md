@@ -1,4 +1,4 @@
-# VaaniOrbit 0.6 · Implementation map
+# VaaniOrbit 0.7 · Implementation map
 
 This is an independent command assistant. No proprietary model or service is included.
 
@@ -67,3 +67,8 @@ Android uses a Java command handler and a Kotlin Compose screen for the MediaPro
 The static web build includes only studio.html (as index.html), studio.css, web.js, jobs.js, model.js and the MP4. Browser speech input and the command parser prepare a plan. A user gesture starts the approved steps. The PC and phone tabs optionally exchange text suggestions and coarse progress over a manually paired WebRTC data channel. Received text is displayed as text and needs local review. The peer cannot invoke the local Python server.
 
 The desktop tools are standalone entry points. workbench.py exports an outline or requests local source review. coach.py samples a selected display for advice without input permission. career.py has separate gates for contact fill, document selection and optional receipt storage. See GUIDE.md for setup and limits.
+
+
+## Live controller 0.7
+
+live.py keeps Tk on the main thread. A cancellable worker compares the pinned window identity and rectangle with the foreground target. During a routine, another worker refreshes the preview independently. flight.py validates a bounded sequence and checks text with OCR. A click requires a unique matching label in successive readings and a stable pointer. target.py maps points to screen coordinates. Local inference can propose steps but only the reviewed plan can execute. The Live controller has no network listener. The optional guide and planner contact local services. Web hosting includes the laptop recording only.

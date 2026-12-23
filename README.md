@@ -1,4 +1,18 @@
-# VaaniOrbit  ·  0.6
+# VaaniOrbit  ·  0.7
+
+**[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.7.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
+
+## Live desktop mode
+
+Pin a visible window, review up to six steps and watch the controller check the screen as it works. An orange marker in the panel shows the selected label. If the label is ambiguous, the window changes or a visual check fails, the routine stops. The controller retries observations without repeating clicks.
+
+[![VaaniOrbit Live after typing and clicking in a disposable Linux window](laptop-preview.jpg)](https://vaaniorbit.vercel.app/laptop.mp4)
+
+On Windows 11, install Python 3.12 with Tk and the Python launcher. Extract the entire desktop ZIP and open **Start-Live.cmd**. Follow the [practice walkthrough](LIVE.md). Try **type hello then click practice then wait for complete**. First launch installs local dependencies. Optional Whisper and Ollama models need separate setup.
+
+[Desktop test evidence](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51406701201) includes a real practice window in a virtual X11 desktop and generated-image OCR on Windows. Live currently targets Windows and Linux X11. The older studio remains available on macOS. Android and the Chrome extension remain at 0.5.
+
+## Browser workspace
 
 **[Open the live workspace](https://vaaniorbit.vercel.app) · [Watch the 23-second demo](https://vaaniorbit.vercel.app/walkthrough.mp4) · [Get started](GUIDE.md#web-studio-06)**
 
@@ -9,7 +23,7 @@ Speak or type a command, check the steps and decide when to run them. Try **Try 
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.6.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.6.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.7.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.7.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
 [![The browser workspace with a fictional job listing](web-preview.jpg)](https://vaaniorbit.vercel.app)
 

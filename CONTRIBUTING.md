@@ -34,3 +34,8 @@ Useful first PRs include a fictional mixed-salary listing test, a screen-reader 
 ## Web and local tools
 
 Install Playwright and its Chromium browser, then run `python test_web.py` from the repository root. It records a fictional walkthrough and tests interruption, language parsing, 375px layout and a two-tab WebRTC exchange. Use `python test_coach.py` with Pillow for simulated screen checks and `python test_workbench.py` with office.txt installed to reopen the generated files. Physical device testing is welcome. Never include private pairing codes or real applications in a report.
+
+
+## Live tests
+
+Run python test_flight.py for deterministic tests. For interactive checks, use only a disposable X11 display with Tk, Tesseract, Pillow and requirements.txt. Run `xvfb-run -a python test_vision.py --isolated` and `xvfb-run -a python test_live.py --isolated`. The second test records the entire disposable display. Never run it on a personal session. Windows CI checks local OCR against generated pixels and attempts a gated practice window on GitHub-hosted machines.
