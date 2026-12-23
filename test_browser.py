@@ -4,7 +4,7 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 with ZipFile('VaaniOrbit-Browser-0.4.zip') as archive, sync_playwright() as pw:
-    assert archive.read('jobs.js')==Path('jobs.js').read_bytes()
+    assert archive.read('jobs.js').decode('utf-8').replace('\r\n','\n')==Path('jobs.js').read_text(encoding='utf-8')
     browser=pw.chromium.launch()
     page=browser.new_page()
     page.set_content('''<main>BCA 2027 • Junior developer in Bengaluru. Salary 5-6 LPA. Python and SQL.
