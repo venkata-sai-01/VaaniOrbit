@@ -46,6 +46,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python test_orbit.py
+      - run: python test_flight.py
+      - if: runner.os == 'Windows'
+        run: |
+          python -m pip install -r requirements.txt
+          python test_windows.py
       - run: python test_core.py
       - run: node test_jobs.js
       - run: node test_inference.js
@@ -60,6 +65,11 @@ jobs:
           name: Desktop-${{ matrix.os }}
           path: |
             orbit.py
+            live.py
+            flight.py
+            target.py
+            Start-Live.cmd
+            Enable-Whisper.cmd
             assistant_core.py
             studio.js
             jobs.js
@@ -87,6 +97,13 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr xvfb xauth
       - run: python -m pip install -r requirements.txt
       - run: xvfb-run -a python test_vision.py --isolated
+      - run: xvfb-run -a python test_live.py --isolated
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Laptop-practice
+          path: laptop.gif
+          if-no-files-found: warn
   local-vision:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vision-test]'))
     runs-on: ubuntu-latest
