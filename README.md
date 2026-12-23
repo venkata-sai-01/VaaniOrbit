@@ -1,73 +1,83 @@
-# VoicePilot  ·  0.2
+# VaaniOrbit  ·  0.3
 
-**Speak a command. Review the steps. Stay in control.**
+**Say what you need. Check the plan. Let a routine run.**
 
-[![Build and tests](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/VoicePilot/actions/workflows/android.yml)
+[![Build and tests](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml)
 [![Android](https://img.shields.io/badge/Android-10%2B-17665b)](#android)
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Download Android APK](https://github.com/venkata-sai-01/VoicePilot/raw/refs/heads/main/VoicePilot-0.2.apk) · [Download desktop ZIP](https://github.com/venkata-sai-01/VoicePilot/raw/refs/heads/main/VoicePilot-Desktop-0.2.zip) · [Verified build](https://github.com/venkata-sai-01/VoicePilot/actions/runs/51333505305) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.3.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.3.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51337523188) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
-![VoicePilot desktop showing a two-step note and read-aloud plan](preview.png)
+![VaaniOrbit command studio with a two-step plan](preview.png)
 
-VoicePilot turns a short spoken or typed instruction into actions you can inspect. No API key or paid account is required. Try **“Note buy coffee then read note”**. Review the two steps and click **Run next step** for each one.
-
-| Platform | What you can do |
-| --- | --- |
-| Android 10+ | Launch installed apps by name, tap unique accessible labels, navigate, scroll and replace focused text |
-| Windows, macOS and desktop Linux | Launch Calculator, the text editor or file manager, search Google, write and read notes, mark a local screen preview |
-| Other browsers | Open index.html for notes and search. Speech and screen sharing depend on the browser. Native app control requires a supported platform. |
+Try **“Note buy coffee then read note”**. Select **Preview**, check both steps and choose **Run routine**. You can also run each step separately. The desktop planner handles up to five actions connected by “then”, “తర్వాత” or “फिर”.
 
 ## Desktop
 
-Download and extract the desktop ZIP. Open a terminal in the folder containing voicepilot.py and index.html. Use Python 3.10 or newer. There are no runtime packages to install.
+Extract the desktop ZIP and open a terminal in that folder. Use Python 3.10 or newer.
 
-| System | Start command |
-| --- | --- |
-| Windows PowerShell | `py -3 voicepilot.py` |
-| macOS or Linux | `python3 voicepilot.py` |
+| System | Start | Optional desktop input |
+| --- | --- | --- |
+| Windows PowerShell | `py -3 orbit.py` | `py -3 orbit.py --control` |
+| macOS or desktop Linux | `python3 orbit.py` | `python3 orbit.py --control` |
 
-Your default browser opens a local page. If it does not open, copy the address printed in the terminal. Type a command or select a language and press **Speak**. The launcher accepts requests from its own local page. Close it with **Ctrl+C** in the terminal when finished.
+A local page opens in your default browser. If needed, copy the printed address. Type a request or select a language and press **Speak**. Speech recognition and voices depend on the browser and can use online services. Use Ctrl+C in the terminal to shut down the launcher. Browser-only mode works by opening index.html with model.js alongside it, without OS actions.
 
-| Try saying | Result after confirmation |
-| --- | --- |
-| Open calculator then open files | Review and launch one app at a time |
-| Search Python tutorials | Send a search to Google in your browser |
-| గమనిక నమస్కారం | Append a Telugu greeting |
-| नोट नमस्ते | Append a Hindi greeting |
-| Preview screen | Choose what to share. Click the video to place a marker inside the preview |
+| Action | Example | What happens |
+| --- | --- | --- |
+| Local inference | Show my folders | A neural network proposes opening Files |
+| Routine | Open calculator then open editor | Run the approved sequence after a two-second countdown |
+| Multilingual notes | గమనిక నమస్కారం or नोट नमस्ते | Append a line to this session’s scratchpad |
+| Web search | Search Tirupati weather | Send a confirmed query to Google |
+| Preview | Preview screen | Select a screen and mark a point inside the browser video |
+| OCR | Read screen | Read visible English words on the primary display with Tesseract |
+| Pointer | Point Next or Click Practice | Find one clear navigation label and move or click |
+| Keyboard | Type Hello | Type into the focused field after three seconds |
+| Scroll | Scroll down | Scroll at the pointer location |
 
-Sequences support up to five steps using “then”, “తర్వాత” or “फिर”. Press **Esc** while the page has focus to end preview and clear pending steps. Stop cannot undo a completed action. Linux needs an installed calculator or text editor from the supported list in voicepilot.py and xdg-open for files.
+### Optional desktop input
+
+Start in a disposable test session without private content. Install Tesseract OCR with English data and make sure `tesseract --version` works. Use a virtual environment and install Python dependencies with `python -m pip install -r requirements.txt`. Restart with **--control**. macOS may ask for Accessibility and Screen Recording permission. Use a single display at native scaling. Linux input targets X11. Wayland, protected windows, scaling and multi-monitor setups can prevent control.
+
+- Read screen, point, click, scroll, typing, searches and preview always need separate confirmation. Routine mode covers notes, read-aloud and app launches only.
+- **Read screen** inspects the primary display independently of the optional video preview. Recognized text appears in the page. Use Stop to clear it. No cloud model receives screenshots.
+- For pointer or keyboard actions, click **Run next step** and focus the target within three seconds. Typing supports up to 80 basic English characters and does not press Enter. A focus change can send input to the wrong place. Avoid payments, credentials, permission prompts and other sensitive windows.
+- Click requires a unique label in two successive readings and checks for pointer movement before acting. Supported labels include Next, Back, Previous, Help, Home, View, About, Practice, Search and Refresh. A visible change is a hint, not proof of task success.
+- **Stop** or **Esc** in the focused browser cancels pending work. When another app has focus, move the pointer to a primary-screen corner to trigger PyAutoGUI’s fail-safe at the next input call. Stop cannot undo an action or instantly interrupt an OCR call. Ctrl+C ends the launcher.
+- Only run the launcher on a trusted personal computer. The loopback interface is intended for one local user. No global hotkey or background microphone is installed.
 
 ## Android
 
-1. Download the debug APK above or get VoicePilot-debug from a successful Actions run. VoicePilot.zip contains Android source.
-2. Install only a build you trust. If a previous debug signature conflicts, uninstall the old test app first. This clears its settings. Revoke temporary installer access after installation.
-3. Choose English, తెలుగు or हिन्दी. Read the access notice. If comfortable, enable VoicePilot under Settings → Accessibility → Installed or downloaded apps. Check [Android’s restricted settings guidance](https://support.google.com/android/answer/12623953) if blocked.
-4. Return to the practice screen. In English, tap **Speak**, say **“Tap Practice”** and review the text. Tap **Run** within 15 seconds. Look for **“Tap worked”**. Hold Speak to move the button. Try “Go back”, “హోమ్” or “वापस” with the corresponding language selected.
-5. Disable the service in Accessibility after use. “Type” replaces the whole focused field. Avoid passwords, payments, permissions and private screens.
+1. Download the debug APK above. VaaniOrbit.zip contains the Android source. The app keeps the original Android package ID for continuity. If an old debug signature conflicts, uninstall the previous test build first. This clears its preferences.
+2. Install only a build you trust. Revoke temporary installer permissions afterwards. Choose English, తెలుగు or हिन्दी.
+3. Review the access notice before enabling VaaniOrbit under Settings → Accessibility → Installed apps. This service can read accessible text and act in other apps. See [Android guidance](https://support.google.com/android/answer/12623953).
+4. Return to the practice screen. In English say **Tap Practice** with the floating Speak button, then tap **Run**. Check for “Tap worked”. Try **Show my folders**, **Go back**, **హోమ్** or **वापस** with the matching speech language.
+5. Disable the service in Accessibility when finished. Android handles one confirmed action at a time. “Type” replaces the focused field. Avoid sensitive screens.
 
-For a local build, extract VoicePilot.zip and follow the included Android README. The repository workflow uses JDK 17, Android SDK 35 and Gradle 8.9.
+## How the model works
 
-## How actions work
+Exact commands use a parser. Unmatched phrases can go to a small offline neural intent classifier with a 20-unit hidden layer trained on synthetic phrases. The desktop classifier proposes Calculator, Files, Editor or Read note. Android limits suggestions to Calculator and Files. Vocabulary checks and a score threshold reject some uncertain requests. Inspect suggestions carefully. The scores are not calibrated probabilities of correctness.
 
 ```mermaid
 flowchart TD
-    A[Speech or text] --> B[Match supported commands]
-    B --> C{Review next step}
-    C -->|Cancel| D[Clear pending actions]
-    C -->|Android| E[Accessibility action]
-    C -->|Desktop| F[Local launcher or browser]
-    E --> G[Check the visible result]
-    F --> G
-    G -->|More desktop steps| C
+    A[Voice or typed request] --> B{Known command?}
+    B -->|Yes| C[Preview actions]
+    B -->|No| D[Local intent model]
+    D -->|Suggestion| C
+    D -->|Uncertain| E[Ask for a clearer command]
+    C --> F{User decision}
+    F -->|Routine| G[Run approved steps]
+    F -->|Single step| H[Run one action]
+    F -->|Stop| I[Clear pending steps]
+    H --> J[Check feedback]
+    G --> J
 ```
 
-The command parser is rule-based. The preview stays local and does not drive the pointer or interpret pixels. Android runs one action at a time. Speech providers may process audio or spoken text online. VoicePilot does not record sessions. The desktop activity list stays in memory. The launch result means the request was dispatched, not that an app finished opening.
+No paid API key is required. This is bounded automation with on-demand OCR. The model cannot reason about arbitrary screenshots, operate unattended across arbitrary applications or learn from private sessions.
 
-## Build with us
+## Testing and contributions
 
-[Contribution guide](CONTRIBUTING.md) · [Open issues](https://github.com/venkata-sai-01/VoicePilot/issues) · [Report a problem](https://github.com/venkata-sai-01/VoicePilot/issues/new)
+[Workflow runs](https://github.com/venkata-sai-01/VaaniOrbit/actions) · [Beginner tasks](https://github.com/venkata-sai-01/VaaniOrbit/issues) · [Testing guide](CONTRIBUTING.md)
 
-The most useful reports include your OS, speech language, a fictional command, expected behavior and observed behavior. Remove personal data. The next priorities are broader command vocabularies, physical device testing and accessible feedback. If the project helps you, star it or share a reproducible example.
+VaaniOrbit was formerly VoicePilot. Older files with that name are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.

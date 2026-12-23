@@ -1,0 +1,9 @@
+VaaniOrbit desktop 0.3
+Extract all files. Open a terminal in this folder. Use Python 3.10 or newer.
+Windows        py -3 orbit.py
+macOS/Linux    python3 orbit.py
+
+Try "note buy coffee then read note" and select Preview, then Run routine.
+Stop cancels upcoming steps. Close the launcher with Ctrl+C in the terminal.
+Read README.md before enabling the optional mouse, keyboard and OCR features.
+https://github.com/venkata-sai-01/VaaniOrbit
