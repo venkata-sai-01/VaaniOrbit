@@ -36,8 +36,16 @@ if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('RUNNER_ENVIRONMENT')=='git
         try:
             d=Desktop()
             assert d.window==hwnd and d.name=='VaaniOrbit isolated window','The practice window is not active.'
-            run=Runner(d,lambda message,pt:results.append(message),threading.Event(),scan=rapid_words)
+            def scan(image):
+                items=rapid_words(image)
+                print('Practice OCR',items,'cursor',d.position(),flush=True)
+                return items
+            print('Window rectangle',d.box,'pointer',d.position(),flush=True)
+            run=Runner(d,lambda message,pt:results.append(message),threading.Event(),scan=scan)
             run.run(parse('type hello then click practice then wait for complete'))
+        except Exception:
+            import traceback
+            traceback.print_exc()
         finally:
             root.after(0,root.quit)
     root.after(650,lambda:threading.Thread(target=exercise,daemon=True).start())
