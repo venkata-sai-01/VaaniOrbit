@@ -47,6 +47,7 @@ jobs:
           python-version: '3.12'
       - run: python test_orbit.py
       - run: python test_flight.py
+      - run: python test_navigation.py
       - if: runner.os == 'Windows'
         run: |
           python -m pip install -r requirements.txt
@@ -66,6 +67,14 @@ jobs:
           path: |
             orbit.py
             live.py
+            observe.py
+            intent.py
+            intent.json
+            action_lab.py
+            ai_setup.py
+            speech.txt
+            Install-AI.cmd
+            LIVE.md
             flight.py
             target.py
             Start-Live.cmd
@@ -98,6 +107,8 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: xvfb-run -a python test_vision.py --isolated
       - run: xvfb-run -a python test_live.py --isolated
+      - run: xvfb-run -a python test_route.py --isolated
+      - run: python test_stream.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -105,7 +116,7 @@ jobs:
           path: laptop.gif
           if-no-files-found: warn
   local-vision:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vision-test]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[vision-test]')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -123,7 +134,7 @@ jobs:
       - if: always()
         run: docker rm -f orbit-model || true
   native:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[native]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[native]')))
     strategy:
       fail-fast: false
       matrix:
@@ -168,7 +179,7 @@ jobs:
           path: walkthrough.webm
           if-no-files-found: error
   model-check:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[models]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[models]')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -195,7 +206,7 @@ jobs:
       - if: always() && matrix.component != 'speech'
         run: docker rm -f orbit-local || true
   action-training:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[train]')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[train]')))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -215,13 +226,13 @@ jobs:
           path: Action-1
           if-no-files-found: error
   windows-installer:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[setup]')
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[setup]')))
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Compile and check embedded desktop ZIP
         run: |
-          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /resource:VaaniOrbit-Desktop-0.9.zip,desktop.zip /out:VaaniOrbit-Setup.exe setup.cs
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /resource:VaaniOrbit-Desktop-0.9.1.zip,desktop.zip /out:VaaniOrbit-Setup.exe setup.cs
           if ($LASTEXITCODE) { exit 1 }
           .\VaaniOrbit-Setup.exe --check
           if ($LASTEXITCODE) { exit 1 }
