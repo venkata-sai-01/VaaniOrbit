@@ -1,10 +1,16 @@
 # VaaniOrbit Live · laptop guide
 
-[Download the desktop kit](https://github.com/venkata-sai-01/VaaniOrbit/raw/bca0221807683a6313643a1ca2cb45b35eda0e0c/VaaniOrbit-Desktop-0.7.zip) · [Watch a desktop run](https://vaaniorbit.vercel.app/laptop.mp4) · [Checksums](SHA256SUMS.txt)
+[Download the desktop kit](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.8.zip) · [Watch a desktop run](https://vaaniorbit.vercel.app/laptop.mp4) · [Checksums](SHA256SUMS.txt)
 
 Live is a floating local controller for one visible window at a time. Test it on the practice form first. It can type into the wrong field or click an unintended control if focus, layout or recognition is wrong. Keep confidential data, consoles, payment pages, accounts, system settings, file managers and destructive actions out of the target. Use ordinary user privileges.
 
 ## Windows 11
+
+**Full setup on x64** · Extract the ZIP to a writable directory. Review and run **Install-AI.cmd**. It tries the Python 3.12 launcher, uses Windows Package Manager for missing Python or Ollama, creates .live-env and installs the Python requirements. Review the prompts. Allow several GB for downloads. If WinGet is unavailable, install Python 3.12 with Tk and the launcher and Ollama manually, reopen the folder and retry. Stay online through setup.
+
+The installer loads Whisper tiny on silence, asks Qwen3 1.7B for a pointer plan and asks Qwen2.5-VL 3B to identify a red rectangle. No microphone or desktop is needed for these model checks. If all pass, Live opens. Start at step 3 below. For subsequent launches keep Ollama running and open **Start-Live.cmd**. To retry one check from PowerShell in the extracted directory, run `./.live-env/Scripts/python.exe ai_setup.py --only speech`, replacing speech with text or vision as needed. Slow hardware may time out. If a model fails you can still use typed practice.
+
+**Typed practice and first run**
 
 1. Install 64-bit Python 3.12 with Tk and the Python launcher. Verify with `py -3.12 --version`. Use Extract All on the ZIP. Keep the files together in a writable folder.
 2. Open Start-Live.cmd after reviewing it. It uses pip to install dependencies from requirements.txt into .live-env. The first start requires internet. Later starts reuse that environment. Windows uses the bundled RapidOCR models when the Tesseract executable is absent from PATH.
@@ -41,12 +47,14 @@ Join up to six steps with “then”. Available pointer labels are practice, nex
 
 ## Speech and local AI
 
-- Run Enable-Whisper.cmd after the first launch, then reopen Live. On Linux install sounddevice, PortAudio and faster-whisper separately. First use downloads model weights. Select en, hi or te and **Whisper on/off**. Speak one short instruction at a time. The recognizer records three-second segments, pauses while transcribing and previews the resulting command. A recognized Stop, ఆపు or रुको requests cancellation. Use the supported English action words for execution. Longer instructions can be split. The panel does not listen when the mic is off. Windows dictation into the command field is an alternative.
+- For speech alone run Enable-Whisper.cmd after typed setup. For Linux install PortAudio and use `pip install -r speech.txt` in your environment. First use downloads model weights. Select en, hi or te and **Whisper on/off**. Speak one short instruction at a time. Live buffers audio in memory while transcribing. It splits on roughly 0.6 seconds of quiet or eight seconds per clip. Background noise or quiet speech may affect detection. A full queue stops recognition. A recognized Stop, ఆపు or रुको requests cancellation. Use the supported English action words for execution. Longer instructions can be split. The panel does not listen when the mic is off. Windows dictation into the command field is an alternative.
 - Set VAANI_WHISPER to a supported model name or local directory before launch. VAANI_CUDA=1 opts into compatible NVIDIA hardware. The default is CPU. No GPU is required for the practice routine.
 - **Watch OCR** checks up to 60 samples and refreshes the recognized text on changes. The live routine separately refreshes the preview about five times per second when capture permits. OCR and model speed depend on hardware.
-- **AI plan** uses Ollama on 127.0.0.1 port 11434. Pull qwen2.5vl:3b for image-based proposals or qwen3:4b for text planning. Enter a short goal, select AI plan, focus the pinned window, then inspect every proposed step. The planner cannot generate typing, arbitrary coordinates or executable code. A proposal needs separate approval.
-- **Guide** requests one image-based explanation or annotation. Select Qwen VL or another image provider described in GUIDE.md. Qwen3 is text only. UI-TARS advice and icon boxes do not authorize clicks. The marker is drawn on the local preview. Only use trusted local model servers.
+- **AI plan** uses Ollama on 127.0.0.1 port 11434. Setup installs qwen3:1.7b for text plans and qwen2.5vl:3b for image-based proposals. Enter a short goal, select AI plan, focus the pinned window, then inspect every proposed step. The planner cannot generate typing, arbitrary coordinates or executable code. A proposal needs separate approval.
+- **Guide** requests one image-based explanation or annotation. Select Qwen VL or another image provider described in GUIDE.md. Guide automatically uses Qwen2.5-VL when a text-only Qwen3 model is selected. UI-TARS advice and icon boxes do not authorize clicks. The marker is drawn on the local preview. Only use trusted local model servers.
 - Screen content and microphone buffers are processed in memory by Live. A local model server or third-party dependency may keep its own logs. No browser pairing is required. The website pairing feature exchanges browser proposals only and never calls the Live controller.
+
+After practice, open a fresh Practice window and pin it. Choose English and toggle Whisper on. Say “point practice” and pause. Check the transcription and the single proposed step before approving. For AI plan, enter “Move the pointer to Practice without clicking” and inspect the returned plan. For Guide, ask “What button is visible?” Use Stop to end the session.
 
 ## Scope
 

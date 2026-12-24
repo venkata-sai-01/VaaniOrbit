@@ -1,4 +1,4 @@
-# VaaniOrbit 0.7 · Operator guide
+# VaaniOrbit 0.8 · Operator guide
 
 For the new floating Windows or X11 controller, start with [Live mode](LIVE.md).
 
@@ -61,7 +61,7 @@ Install only the packages for the features you intend to try. Models and GPU dri
 
 | Feature | Setup | Use |
 | --- | --- | --- |
-| Local microphone | `pip install faster-whisper` with integrated Silero voice detection. VAANI_WHISPER defaults to small. Set VAANI_CUDA=1 only with a compatible CUDA runtime. | Choose English, Hindi or Telugu and press Whisper. Finish within 15 seconds. Escape discards the pending result. Browser Speak uses its own provider. |
+| Local microphone | `pip install -r speech.txt` with integrated Silero voice detection. VAANI_WHISPER defaults to small. Set VAANI_CUDA=1 only with a compatible CUDA runtime. | Choose English, Hindi or Telugu and press Whisper. Finish within 15 seconds. Escape discards the pending result. Browser Speak uses its own provider. |
 | Local voice | `pip install piper-tts`. Set VAANI_PIPER to a trusted .onnx voice with adjacent .onnx.json configuration. | Read a note of 1–500 characters with Piper. |
 | Screen preview | Select a non-sensitive window in a WebRTC-capable browser. | WebRTC monitor mirrors the selected stream between two peers on this computer. Stop ends both. No remote pairing. |
 | Ollama | Pull qwen2.5vl:3b, gemma3:4b or qwen3:4b. | Select a model. Qwen 3 is text only. Other providers below require a frame. |

@@ -1,4 +1,4 @@
-# VaaniOrbit 0.7 · Implementation map
+# VaaniOrbit 0.8 · Implementation map
 
 This is an independent command assistant. No proprietary model or service is included.
 
@@ -69,6 +69,11 @@ The static web build includes only studio.html (as index.html), studio.css, web.
 The desktop tools are standalone entry points. workbench.py exports an outline or requests local source review. coach.py samples a selected display for advice without input permission. career.py has separate gates for contact fill, document selection and optional receipt storage. See GUIDE.md for setup and limits.
 
 
-## Live controller 0.7
+## Live controller 0.8
 
 live.py keeps Tk on the main thread. A cancellable worker compares the pinned window identity and rectangle with the foreground target. During a routine, another worker refreshes the preview independently. flight.py validates a bounded sequence and checks text with OCR. A click requires a unique matching label in successive readings and a stable pointer. target.py maps points to screen coordinates. Local inference can propose steps but only the reviewed plan can execute. The Live controller has no network listener. The optional guide and planner contact local services. Web hosting includes the laptop recording only.
+
+
+### Offline previews
+
+Run `python intent.py` to regenerate intent.json. Multinomial naive Bayes learns token counts from 144 synthetic English phrases in two classes. It only suggests reading visible text or pointing at a supported label after the strict parser rejects an input. Unknown words, mixed intents and ambiguous targets are rejected. Every proposal passes through the same parser and review screen. The 16 synthetic checks in test_flight.py cover examples and rejection behavior. They do not estimate accuracy on real speakers. The Whisper and Qwen weights are pretrained and unchanged.

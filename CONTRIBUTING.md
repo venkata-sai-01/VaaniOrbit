@@ -39,3 +39,7 @@ Install Playwright and its Chromium browser, then run `python test_web.py` from 
 ## Live tests
 
 Run python test_flight.py for deterministic tests. For interactive checks, use only a disposable X11 display with Tk, Tesseract, Pillow and requirements.txt. Run `xvfb-run -a python test_vision.py --isolated` and `xvfb-run -a python test_live.py --isolated`. The second test records the entire disposable display. Never run it on a personal session. Windows CI checks local OCR against generated pixels and attempts a gated practice window on GitHub-hosted machines.
+
+## Local model changes
+
+Run `python intent.py` and `python test_flight.py` from the repository root. Include held-out paraphrases and cases that must be rejected. Use only synthetic inputs or public fixtures in test reports. Keep personal transcripts and screen captures out of commits. The model workflow runs on manual dispatch or pushes with [models] in the head commit message. It downloads several GB, so use it for changes that affect inference.
