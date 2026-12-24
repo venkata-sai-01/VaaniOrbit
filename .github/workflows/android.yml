@@ -194,3 +194,39 @@ jobs:
           python ai_setup.py --only ${{ matrix.component }}
       - if: always() && matrix.component != 'speech'
         run: docker rm -f orbit-local || true
+  action-training:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[train]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '180'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r tune.txt
+      - run: python -u tune_action.py --steps 32
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VaaniOrbit-Action-1-LoRA
+          path: Action-1
+          if-no-files-found: error
+  windows-installer:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[setup]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and check embedded desktop ZIP
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /resource:VaaniOrbit-Desktop-0.9.zip,desktop.zip /out:VaaniOrbit-Setup.exe setup.cs
+          if ($LASTEXITCODE) { exit 1 }
+          .\VaaniOrbit-Setup.exe --check
+          if ($LASTEXITCODE) { exit 1 }
+          Get-FileHash VaaniOrbit-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Setup
+          path: VaaniOrbit-Setup.exe
