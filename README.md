@@ -2,6 +2,10 @@
 
 **[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
 
+[Windows installer ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Setup-0.9.zip) · [Release tests](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51515210724) · [Checksums](SHA256SUMS.txt)
+
+Extract the unsigned installer and review it before use. The installer prompts before unpacking under Local AppData and launching Install-AI.cmd. The automated check tested extraction only. For manual setup use the desktop ZIP above.
+
 ## Live 0.9
 
 [Local installation and controls](LIVE.md) · [Training results and benchmarks](ACTION.md) · [Browser demo](https://vaaniorbit.vercel.app)
