@@ -54,10 +54,10 @@ def parse(command):
 
 
 def suggest(goal,image,model):
-    if model not in ('qwen2.5vl:3b','qwen3:4b') or not 0<len(goal.strip())<=320:
+    if model not in ('qwen2.5vl:3b','qwen3:4b','qwen3:1.7b') or not 0<len(goal.strip())<=320:
         raise ValueError('Select a local model and enter a goal.')
     user={'role':'user','content':goal}
-    if model!='qwen3:4b':
+    if not model.startswith('qwen3:'):
         picture=image.copy()
         picture.thumbnail((1024,1024))
         buf=io.BytesIO()
@@ -68,9 +68,9 @@ def suggest(goal,image,model):
             'point LABEL, click LABEL, wait for WORD. Labels: '+', '.join(LABELS)+
             '. Join 1 to 6 steps with then. Never type, send, submit, purchase or delete. '
             'If unsupported return an empty command.')
-    payload={'model':model,'stream':False,'format':'json','options':{'temperature':0,'num_predict':160},
+    payload={'model':model,'stream':False,'format':{'type':'object','properties':{'command':{'type':'string'}},'required':['command'],'additionalProperties':False},'options':{'temperature':0,'num_predict':160},
              'messages':[{'role':'system','content':prompt},user]}
-    if model=='qwen3:4b':payload['think']=False
+    if model.startswith('qwen3:'):payload['think']=False
     client=http.client.HTTPConnection('127.0.0.1',11434,timeout=120)
     try:
         client.request('POST','/api/chat',json.dumps(payload),{'Content-Type':'application/json'})

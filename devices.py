@@ -14,7 +14,7 @@ import wave
 def whisper():
     from faster_whisper import WhisperModel
     cuda=os.getenv('VAANI_CUDA')=='1'
-    return WhisperModel(os.getenv('VAANI_WHISPER','small'),device='cuda' if cuda else 'cpu',
+    return WhisperModel(os.getenv('VAANI_WHISPER','tiny'),device='cuda' if cuda else 'cpu',
                         compute_type='float16' if cuda else 'int8')
 
 
