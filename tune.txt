@@ -1,0 +1,4 @@
+transformers==4.55.4
+peft==0.17.1
+accelerate>=1.2,<2
+Pillow>=11,<13
