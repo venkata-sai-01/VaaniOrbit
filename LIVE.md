@@ -1,6 +1,6 @@
 # VaaniOrbit Live · laptop guide
 
-[Download the desktop kit](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.8.zip) · [Watch a desktop run](https://vaaniorbit.vercel.app/laptop.mp4) · [Checksums](SHA256SUMS.txt)
+[Download the desktop kit](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.8.1.zip) · [Watch a desktop run](https://vaaniorbit.vercel.app/laptop.mp4) · [Checksums](SHA256SUMS.txt)
 
 Live is a floating local controller for one visible window at a time. Test it on the practice form first. It can type into the wrong field or click an unintended control if focus, layout or recognition is wrong. Keep confidential data, consoles, payment pages, accounts, system settings, file managers and destructive actions out of the target. Use ordinary user privileges.
 

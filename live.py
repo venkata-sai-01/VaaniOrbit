@@ -139,7 +139,7 @@ class Panel:
         width=max(390,min(640,self.root.winfo_screenwidth()-450))
         w.geometry(f'{width}x400+12+60')
         w.configure(bg='white')
-        f=tk.Entry(w,font=('Arial',27),width=15)
+        f=tk.Entry(w,font=('Arial',27),width=15,insertbackground='#e8e8e8',highlightthickness=2,highlightcolor=TEAL)
         f.pack(pady=48)
         b=tk.Button(w,text='Practice',font=('Arial',26),command=lambda:b.configure(text='Complete'))
         b.pack(pady=35)

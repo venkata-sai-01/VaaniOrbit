@@ -23,7 +23,7 @@ if os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('RUNNER_ENVIRONMENT')=='git
     root.geometry('600x410+25+35')
     root.configure(bg='white')
     root.attributes('-topmost',True)
-    field=tk.Entry(root,font=('Arial',28),width=18)
+    field=tk.Entry(root,font=('Arial',28),width=18,insertbackground='#e8e8e8',highlightthickness=2,highlightcolor='#14746a')
     field.pack(pady=45)
     button=tk.Button(root,text='Practice',font=('Arial',26),command=lambda:button.configure(text='Complete'))
     button.pack(pady=35)

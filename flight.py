@@ -135,7 +135,8 @@ class Runner:
         for attempt in range(4):
             if attempt:
                 self.report('Checking again · '+str(attempt+1),None)
-                if self.cancel.wait(.35):raise Halt('Stopped')
+                # Vary the observation interval to avoid syncing with a blinking caret.
+                if self.cancel.wait((.12,.47,.24)[attempt-1]):raise Halt('Stopped')
             items=self.observe()
             if condition(items):return items
         raise Halt(reason)

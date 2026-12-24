@@ -1,4 +1,4 @@
-VaaniOrbit Live 0.8 | Windows 11 and Linux X11
+VaaniOrbit Live 0.8.1 | Windows 11 and Linux X11
 
 1. Extract all files together.
 2. Windows 11 x64: review and run Install-AI.cmd. Allow several GB for downloads.
