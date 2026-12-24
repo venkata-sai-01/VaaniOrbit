@@ -167,3 +167,30 @@ jobs:
           name: Browser-walkthrough
           path: walkthrough.webm
           if-no-files-found: error
+  model-check:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[models]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [speech, text, vision]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.component == 'speech'
+        run: |
+          python -m pip install -r speech.txt
+          curl -fLsS --retry 3 https://raw.githubusercontent.com/openai/whisper/main/tests/jfk.flac -o sample.flac
+          test "$(git hash-object sample.flac)" = e44b7c13897eae7f78beb220c61fe77429a3961d
+          python ai_setup.py --only speech --fixture sample.flac
+      - if: matrix.component != 'speech'
+        run: |
+          python -m pip install Pillow
+          docker run -d --name orbit-local -p 127.0.0.1:11434:11434 ollama/ollama
+          curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:11434/api/version
+          python ai_setup.py --only ${{ matrix.component }}
+      - if: always() && matrix.component != 'speech'
+        run: docker rm -f orbit-local || true
