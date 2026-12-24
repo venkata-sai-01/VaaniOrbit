@@ -8,7 +8,7 @@ class Setup {
         bool check = args.Length == 1 && args[0] == "--check";
         string path = Path.Combine(check ? Path.GetTempPath() :
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VaaniOrbit-0.9-" + Guid.NewGuid().ToString("N").Substring(0,8));
+            "VaaniOrbit-0.9.1-" + Guid.NewGuid().ToString("N").Substring(0,8));
         Console.WriteLine("Extract VaaniOrbit into " + path);
         if (!check) {
             Console.WriteLine("Run Install-AI.cmd for Python, Ollama, Whisper and Qwen (several GB)? [y/N]");

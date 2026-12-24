@@ -11,7 +11,7 @@ from tkinter import ttk
 import wave
 
 from PIL import Image,ImageDraw,ImageTk,ImageGrab
-from flight import Runner,Halt,suggest,words
+from flight import Navigator,Navigation,navigation,Runner,Halt,suggest,words
 from target import Desktop
 from action_lab import STOP, normalize
 from observe import watch,controls,annotate
@@ -110,6 +110,7 @@ class Panel:
         self.display(Image.new('RGB',(350,148),DARK))
         bar=row()
         button(bar,'Practice',self.practice)
+        button(bar,'Route',self.route)
         button(bar,'Pin in 4s',lambda:self.begin('pin'),TEAL)
         button(bar,'Watch OCR',lambda:self.begin('watch'))
         self.entry=tk.Entry(root,textvariable=self.command,relief='flat',font=('Arial',11))
@@ -173,6 +174,26 @@ class Panel:
             except OSError:self.status.set('Could not open that application.')
             else:self.status.set('Select Pin in 4s to work in the new window.')
 
+    def route(self):
+        if self.busy:return
+        w=tk.Toplevel(self.root)
+        w.title('VaaniOrbit navigation practice')
+        w.geometry('510x340+12+60')
+        w.configure(bg='white')
+        label=tk.Label(w,text='Welcome',font=('Arial',30),fg=DARK,bg='white')
+        label.pack(pady=38)
+        def finish():
+            label.configure(text='Complete')
+            control.destroy()
+        def advance():
+            label.configure(text='Overview')
+            control.configure(text='View',command=finish)
+        control=tk.Button(w,text='Next',font=('Arial',26),command=advance)
+        control.pack(pady=20)
+        self.command.set('find complete using next or view')
+        self.status.set('Pin this practice window, preview the goal and approve.')
+        w.focus_force()
+
     def practice(self):
         if self.busy:return
         w=tk.Toplevel(self.root)
@@ -202,7 +223,17 @@ class Panel:
     def preview(self):
         if self.busy:return
         from intent import preview
-        try:self.show_plan(preview(normalize(self.command.get())))
+        self.plan=()
+        self.steps.delete(0,'end')
+        try:
+            text=self.command.get().strip()
+            if text.lower().startswith('find ') and any(t in text.lower() for t in (' using ',' via ')):
+                scope=navigation(text)
+                self.show_plan((scope,))
+                for detail in ('Goal: '+scope.goal,'Priority: '+' > '.join(scope.allowed),'Stop after six clicks or 90 seconds','Check the pinned window before approval.'):
+                    self.steps.insert('end',detail)
+                self.status.set('Auto navigation · each listed control may be clicked more than once.')
+            else:self.show_plan(preview(normalize(text)))
         except ValueError as e:self.status.set(str(e))
 
     def display(self,img):
@@ -395,7 +426,10 @@ class Panel:
                     break
                 finished.wait(.10)
         threading.Thread(target=video,daemon=True).start()
-        try:Runner(d,report,token).run(plan)
+        try:
+            if len(plan)==1 and isinstance(plan[0],Navigation):
+                Navigator(d,report,token).navigate(plan[0])
+            else:Runner(d,report,token).run(plan)
         finally:finished.set()
 
 

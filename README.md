@@ -1,12 +1,16 @@
-# VaaniOrbit  ·  0.9
+# VaaniOrbit  ·  0.9.1
 
-**[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
+**[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
 
-[Windows installer ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Setup-0.9.zip) · [Release tests](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51515210724) · [Checksums](SHA256SUMS.txt)
+[Full test runs and Windows installer artifacts](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml) · [Checksums](SHA256SUMS.txt)
 
-Extract the unsigned installer and review it before use. The installer prompts before unpacking under Local AppData and launching Install-AI.cmd. The automated check tested extraction only. For manual setup use the desktop ZIP above.
+### Goal navigation
 
-## Live 0.9
+Select **Route**, choose **Pin in 4s**, then focus the practice window. Select **Preview steps**, check the goal and allowed buttons, then choose **Run approved plan** and focus the practice window again. The sample command is **find complete using next or view**. Live reads the screen after each click, picks the first available option in the approved order, and stops at Complete. Try a different goal only on a trusted, non-sensitive window.
+
+[How to run every GitHub check](LIVE.md#full-verification) · [Navigation limits](LIVE.md#goal-navigation)
+
+## Live 0.9.1
 
 [Local installation and controls](LIVE.md) · [Training results and benchmarks](ACTION.md) · [Browser demo](https://vaaniorbit.vercel.app)
 
@@ -52,7 +56,7 @@ Speak or type a command, check the steps and decide when to run them. Try **Try 
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.9.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.9.1.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
 [![The browser workspace with a fictional job listing](web-preview.jpg)](https://vaaniorbit.vercel.app)
 

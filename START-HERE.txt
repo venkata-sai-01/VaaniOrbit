@@ -1,4 +1,4 @@
-VaaniOrbit Live 0.9 | Windows 11 and Linux X11
+VaaniOrbit Live 0.9.1 | Windows 11 and Linux X11
 
 1. Extract all files together.
 2. Windows 11 x64: review and run Install-AI.cmd. Allow several GB for downloads.
@@ -45,3 +45,5 @@ Advanced studio with résumé matching
 Install Python 3.12 and follow GUIDE.md under Advanced studio.
 Use python gateway.py to open the local interface.
 Optional speech and vision providers need extra packages and models.
+
+Try Route and pin its window. Preview the goal, approve and refocus it. See LIVE.md.

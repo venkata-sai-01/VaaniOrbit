@@ -1,6 +1,6 @@
 # VaaniOrbit Live · laptop guide
 
-[Download the desktop kit](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.zip) · [Watch a desktop run](https://vaaniorbit.vercel.app/laptop.mp4) · [Checksums](SHA256SUMS.txt)
+[Download the desktop kit](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Watch a desktop run](https://vaaniorbit.vercel.app/laptop.mp4) · [Checksums](SHA256SUMS.txt)
 
 Live is a floating local controller for one visible window at a time. Test it on the practice form first. It can type into the wrong field or click an unintended control if focus, layout or recognition is wrong. Keep confidential data, consoles, payment pages, accounts, system settings, file managers and destructive actions out of the target. Use ordinary user privileges.
 
@@ -45,7 +45,7 @@ Join up to six steps with “then”. Available pointer labels are practice, nex
 
 **Stop and takeover** · Press Esc on Windows or use the panel Stop button. On X11, Esc is local to the panel. During execution, moving the pointer or changing the active window interrupts pending input at the next check. An in-flight input, screen capture or model request may finish. A late result is discarded. Keep the panel visible and do not rely on voice as an emergency stop.
 
-## Local controls in 0.9
+## Local controls in 0.9.1
 
 - Try “స్క్రీన్ చదవండి” or “स्क्रीन पढ़ें” to preview reading the screen. Try “ప్రాక్టీస్ చూపించు” or “अभ्यास दिखाओ” to point to the Practice button. Join supported steps with then, తర్వాత or फिर. The vocabulary is in action_lab.py. Target labels remain English. Entering literal text uses the existing restricted English command.
 - With Whisper enabled, sound above the input threshold can interrupt pending work before transcription. A 40 ms audio block is a sampling interval. Noise can trigger a pause. A quiet voice may go undetected. Use Stop or Esc for reliable manual cancellation. A recognized stop command also releases the pin. Confirm the new preview before resuming.
@@ -69,3 +69,16 @@ After practice, open a fresh Practice window and pin it. Choose English and togg
 ## Scope
 
 Live is an independent implementation of reviewed screen interaction. It does not reproduce proprietary continuous multimodal inference. Open apps manually before pinning. For the separate guided job search and application workflow use career.py as described in GUIDE.md. Real applications, protected windows, unsupported languages and high-DPI layouts require individual testing.
+
+
+## Goal navigation
+
+Use the text field or English Whisper input. Try **find complete using next or view** in the Route practice window. The target is one to six English words or numbers. Choose up to four distinct labels from next, previous, back, home, help, view and about, in priority order separated by “or”. The preview lists the controls and goal. Approval applies to that run only. A label may be selected several times on different pages.
+
+The controller looks for a stable OCR reading, checks whether the goal is visible, selects a unique matching control and rechecks its position before clicking. It stops after six clicks or at the next check after 90 seconds. It stops on an unexpected screen, repeated state, ambiguous target, detected sensitive words, loss of focus or pointer takeover. It retries visual observations only. Use Esc on Windows or Stop. Detection can be wrong. An approved label can have unintended effects. Avoid accounts, forms, installers, payments and any window containing sensitive information. The goal check only verifies visible text.
+
+## Full verification
+
+In GitHub Actions select VaaniOrbit builds and Run workflow on main. A push with [full] in the head commit message also requests all jobs. This includes local vision, native builds, model checks, the small adapter training experiment and Windows packaging. Ordinary commits and pull requests keep the shorter checks. Use the Windows-Setup artifact from the matching successful full run for an unsigned executable. GitHub artifact downloads require sign-in and have limited retention. The desktop ZIP is public and includes Install-AI.cmd.
+
+A green run records success on the included test cases. The suite does not measure equivalence to Skydive, arbitrary desktop autonomy, or physical microphone performance.

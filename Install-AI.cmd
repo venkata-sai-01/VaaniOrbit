@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo VaaniOrbit Live 0.9 - Windows 11 x64
+echo VaaniOrbit Live 0.9.1 - Windows 11 x64
 echo First run downloads several GB. Review any Windows installer prompts.
 set "PY=.live-env\Scripts\python.exe"
 set "BASE=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"

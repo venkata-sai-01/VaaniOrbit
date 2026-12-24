@@ -206,3 +206,85 @@ class Runner:
             else:raise Halt('Unsupported action')
         self.guard()
         self.report('Routine ended · review the window',None)
+
+
+@dataclass(frozen=True)
+class Navigation:
+    """User-approved navigation scope, never constructed from planner output."""
+    goal: str
+    allowed: tuple
+    limit: int = 6
+
+    def __post_init__(self):
+        if not re.fullmatch(r'[a-z0-9]+(?: [a-z0-9]+){0,5}',self.goal) or len(self.goal)>48:
+            raise ValueError('Choose a short visible English phrase.')
+        if not 1<=self.limit<=6 or not 1<=len(self.allowed)<=4 or len(set(self.allowed))!=len(self.allowed):
+            raise ValueError('Choose one to four different controls.')
+        if any(x not in ('next','previous','back','home','help','view','about') for x in self.allowed):
+            raise ValueError('Use Next, Previous, Back, Home, Help, View or About.')
+
+    def __str__(self):
+        return f'Find "{self.goal}" via {", ".join(self.allowed)} (max {self.limit})'
+
+
+def navigation(text):
+    text=' '.join(text.casefold().strip().rstrip('.!?।').split())
+    match=re.fullmatch(r'find (.+?) (?:using|via) (.+)',text)
+    if not match:raise ValueError('Try find complete using next or view')
+    return Navigation(match[1],tuple(match[2].split(' or ')))
+
+
+class Navigator(Runner):
+    """Select one explicitly allowed label at a time, then verify the new view."""
+    def navigate(self,scope):
+        if not isinstance(scope,Navigation):raise ValueError('Preview a navigation goal first.')
+        self.pointer=self.d.position()
+        seen=set()
+        start=time.monotonic()
+        def check():
+            self.guard()
+            if time.monotonic()-start>90:raise Halt('Navigation timed out.')
+        def signature(rows):
+            return tuple(word.strip().casefold() for word,x,y in rows if word.strip())
+        def read():
+            check()
+            rows=self.observe()
+            check()
+            return rows
+        def stable(previous):
+            last=None
+            for delay in (0,.15,.25,.4,.6,.8):
+                if delay and self.cancel.wait(delay):raise Halt('Stopped')
+                current=read()
+                key=signature(current)
+                if key and key!=previous and key==last:return current,key
+                last=key
+            raise Halt('No stable new screen. Inspect it before resuming.')
+        previous=None
+        for count in range(scope.limit+1):
+            rows,key=stable(previous)
+            if contains(rows,scope.goal):
+                self.report(f'Found "{scope.goal}" after {count} clicks',None)
+                return count
+            if key in seen:raise Halt('Repeated screen. Navigation stopped.')
+            if count>=scope.limit:raise Halt('Reached the approved click limit.')
+            if re.search(r'\b(pay|payment|checkout|purchase|submit|send|delete|remove|transfer|password|confirm|sign in|log in|buy|order|install|allow|authorize|agree)\b',' '.join(key)):
+                raise Halt('Sensitive screen. Continue manually.')
+            seen.add(key)
+            def choose(view):
+                for label in scope.allowed:
+                    points=[(x,y) for text,x,y in view if text.strip().casefold()==label]
+                    if len(points)>1:raise Halt('More than one matching label.')
+                    if points:return label,points[0]
+                raise Halt('No approved control is visible.')
+            label,point=choose(rows)
+            self.report(f'Seeking {scope.goal} · {count+1}/{scope.limit} · {label}',point)
+            check()
+            self.pointer=self.d.move(point)
+            if self.cancel.wait(.45):raise Halt('Stopped')
+            fresh=read()
+            if signature(fresh)!=key or choose(fresh)!=(label,point):
+                raise Halt('Target changed before input.')
+            check()
+            self.d.click(point)
+            previous=key
