@@ -54,10 +54,10 @@ def parse(command):
 
 
 def suggest(goal,image,model):
-    if model not in ('qwen2.5vl:3b','qwen3:4b','qwen3:1.7b') or not 0<len(goal.strip())<=320:
+    if model not in ('qwen2.5vl:3b','qwen3:4b','qwen3:1.7b','llama.cpp') or not 0<len(goal.strip())<=320:
         raise ValueError('Select a local model and enter a goal.')
     user={'role':'user','content':goal}
-    if not model.startswith('qwen3:'):
+    if model=='qwen2.5vl:3b':
         picture=image.copy()
         picture.thumbnail((1024,1024))
         buf=io.BytesIO()
@@ -71,12 +71,18 @@ def suggest(goal,image,model):
     payload={'model':model,'stream':False,'format':{'type':'object','properties':{'command':{'type':'string'}},'required':['command'],'additionalProperties':False},'options':{'temperature':0,'num_predict':160},
              'messages':[{'role':'system','content':prompt},user]}
     if model.startswith('qwen3:'):payload['think']=False
-    client=http.client.HTTPConnection('127.0.0.1',11434,timeout=120)
+    local=model=='llama.cpp'
+    if local:
+        payload={'stream':False,'messages':payload['messages'],'temperature':0,'max_tokens':160,
+                 'response_format':{'type':'json_object'}}
+    client=http.client.HTTPConnection('127.0.0.1',8080 if local else 11434,timeout=120)
     try:
-        client.request('POST','/api/chat',json.dumps(payload),{'Content-Type':'application/json'})
+        client.request('POST','/v1/chat/completions' if local else '/api/chat',json.dumps(payload),{'Content-Type':'application/json'})
         r=client.getresponse()
-        if r.status!=200:raise ValueError('Check your local Ollama model.')
-        command=json.loads(json.loads(r.read(64000))['message']['content'])['command']
+        if r.status!=200:raise ValueError('Check your local planning server.')
+        response=json.loads(r.read(64000))
+        message=(response['choices'][0] if local else response)['message']
+        command=json.loads(message['content'])['command']
         steps=parse(command)
         if any(s.action=='type' for s in steps):raise ValueError('Model typing is disabled.')
         return steps

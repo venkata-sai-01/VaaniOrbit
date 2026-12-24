@@ -1,6 +1,20 @@
-# VaaniOrbit  ·  0.8.1
+# VaaniOrbit  ·  0.9
 
-**[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.8.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
+**[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
+
+## Live 0.9
+
+[Local installation and controls](LIVE.md) · [Training results and benchmarks](ACTION.md) · [Browser demo](https://vaaniorbit.vercel.app)
+
+Select **Practice**, choose **Pin in 4s** and focus the empty field. Start with **point practice** and inspect the preview. You approve each routine. Press Esc on Windows or choose Stop to cancel pending input.
+
+| Language | Example | Preview |
+| --- | --- | --- |
+| English | point help then click next | Point to Help, click Next |
+| తెలుగు | సహాయం చూపించు తర్వాత తదుపరి క్లిక్ చేయి | Point to Help, click Next |
+| हिन्दी | मदद दिखाओ फिर अगला पर क्लिक करो | Point to Help, click Next |
+
+These examples need matching English labels in the target. **Watch OCR** streams the pinned area and reports actual capture rate. **Controls** lists visible Windows buttons. **Open app** confirms launches of Notepad or Calculator. The Android browser can send suggestions to a paired PC browser via **Pair**. Native desktop control stays local.
 
 ## Voice, planning and screen guidance
 
@@ -34,7 +48,7 @@ Speak or type a command, check the steps and decide when to run them. Try **Try 
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.8.1.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.8.1.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Browser helper](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Browser-0.5.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.9.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
 [![The browser workspace with a fictional job listing](web-preview.jpg)](https://vaaniorbit.vercel.app)
 

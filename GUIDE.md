@@ -1,4 +1,4 @@
-# VaaniOrbit 0.8 · Operator guide
+# VaaniOrbit 0.9 · Operator guide
 
 For the new floating Windows or X11 controller, start with [Live mode](LIVE.md).
 

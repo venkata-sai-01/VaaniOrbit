@@ -79,4 +79,25 @@ class PreviewTests(unittest.TestCase):
             self.assertRaises(ValueError,preview,text)
 
 
+class LiveUpgrade(unittest.TestCase):
+    def test_languages(self):
+        from action_lab import normalize
+        for command in ('సహాయం చూపించు తర్వాత తదుపరి క్లిక్ చేయి','मदद दिखाओ फिर अगला पर क्लिक करो','point help then click next'):
+            self.assertEqual(parse(normalize(command)),parse('point help then click next'))
+        for command in ('अभी भुगतान करो','సబ్మిట్ చేయి','click send','delete','do not click next','click pay'):
+            self.assertRaises(ValueError,parse,normalize(command))
+        self.assertEqual(parse(normalize('type Hello'))[0].value,'Hello')
+
+    def test_llama(self):
+        import json
+        with patch('http.client.HTTPConnection') as connect:
+            result=connect.return_value.getresponse.return_value
+            result.status=200
+            for command in ('point help','click pay','type abc'):
+                result.read.return_value=json.dumps({'choices':[{'message':{'content':json.dumps({'command':command})}}]})
+                if command=='point help':self.assertEqual(suggest('goal',None,'llama.cpp'),parse(command))
+                else:self.assertRaises(ValueError,suggest,'goal',None,'llama.cpp')
+            self.assertEqual(connect.call_args.args,('127.0.0.1',8080))
+
+
 if __name__=='__main__':unittest.main()

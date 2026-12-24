@@ -3,7 +3,7 @@ import argparse
 import json
 import random
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+
 
 LABELS = 'practice next back previous help home view about search refresh'.split()
 TE = 'ప్రాక్టీస్ తదుపరి వెనుక మునుపటి సహాయం హోమ్ వీక్షణ గురించి శోధన రిఫ్రెష్'.split()
@@ -31,6 +31,7 @@ def normalize(text):
 
 def render(i):
     # Two choices, randomized order, colors and positions. Evaluation uses a vertical layout.
+    from PIL import Image, ImageDraw, ImageFont
     rng=random.Random(i)
     target=rng.choice(LABELS)
     distractor=rng.choice([x for x in LABELS if x!=target])

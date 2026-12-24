@@ -13,18 +13,20 @@ import wave
 from PIL import Image,ImageDraw,ImageTk,ImageGrab
 from flight import Runner,Halt,suggest,words
 from target import Desktop
+from action_lab import STOP, normalize
+from observe import watch,controls,annotate
 
 DARK='#12283a'
 TEAL='#14746a'
 ICE='#e9f1f5'
 
 
-def record(stop,lang,emit):
+def record(stop,lang,emit,interrupt=lambda:None):
     import sounddevice as sd
     import devices
     devices.whisper()
     if stop.is_set():return
-    blocks=queue.Queue(maxsize=90)
+    blocks=queue.Queue(maxsize=225)
     overflow=threading.Event()
 
     def collect(data,frames,timing,status):
@@ -33,9 +35,9 @@ def record(stop,lang,emit):
         try:blocks.put_nowait(bytes(data))
         except queue.Full:overflow.set()
 
-    with sd.RawInputStream(samplerate=16000,channels=1,dtype='int16',blocksize=1600,callback=collect):
+    with sd.RawInputStream(samplerate=16000,channels=1,dtype='int16',blocksize=640,callback=collect):
         from collections import deque
-        lead=deque(maxlen=3)
+        lead=deque(maxlen=7)
         clip=[]
         quiet=0
         while not stop.is_set():
@@ -48,11 +50,12 @@ def record(stop,lang,emit):
                 lead.append(block)
                 continue
             if not clip:
+                interrupt()
                 clip.extend(lead)
                 lead.clear()
             clip.append(block)
             quiet=0 if voiced else quiet+1
-            if quiet<6 and len(clip)<80:continue
+            if quiet<10 and len(clip)<200:continue
             audio=io.BytesIO()
             with wave.open(audio,'wb') as f:
                 f.setparams((1,2,16000,0,'NONE',''))
@@ -65,6 +68,8 @@ def record(stop,lang,emit):
 class Panel:
     def __init__(self,root):
         self.root=root
+        self.mode=None
+        self.interrupted=threading.Event()
         self.events=queue.Queue()
         self.busy=False
         self.cancel=threading.Event()
@@ -82,8 +87,8 @@ class Panel:
         root.title('VaaniOrbit Live')
         root.configure(bg=ICE)
         root.attributes('-topmost',True)
-        root.geometry(f'380x650+{max(0,root.winfo_screenwidth()-410)}+12')
-        root.minsize(350,600)
+        root.geometry(f'390x702+{max(0,root.winfo_screenwidth()-410)}+12')
+        root.minsize(350,640)
         root.option_add('*Font',('Arial',10))
         def row():
             w=tk.Frame(root,bg=ICE)
@@ -118,7 +123,7 @@ class Panel:
         self.steps.pack(fill='x',padx=14,pady=4)
         bar=row()
         ttk.Combobox(bar,textvariable=self.model,state='readonly',width=15,
-                     values=('qwen3:1.7b','qwen2.5vl:3b','qwen3:4b','ui-tars','icons','paddle','florence')).pack(side='left')
+                     values=('qwen3:1.7b','qwen2.5vl:3b','qwen3:4b','llama.cpp','ui-tars','icons','paddle','florence')).pack(side='left')
         button(bar,'AI plan',lambda:self.begin('plan'))
         button(bar,'Guide',lambda:self.begin('guide'))
         bar=row()
@@ -126,11 +131,47 @@ class Panel:
                      values=('en','te','hi')).pack(side='left')
         button(bar,'Whisper on/off',self.voice)
         tk.Label(bar,textvariable=self.listening,bg=ICE,fg=TEAL).pack(side='left')
+        bar=row()
+        button(bar,'Controls',lambda:self.begin('controls'))
+        button(bar,'Read advice',self.speak)
+        button(bar,'Open app',self.open_app)
         label(self.status)
         label(self.advice)
         root.bind_all('<Escape>',lambda e:self.stop())
         root.protocol('WM_DELETE_WINDOW',self.close)
-        root.after(45,self.poll)
+        root.after(25,self.poll)
+
+    def speak(self):
+        if not self.mic_stop.is_set():
+            self.status.set('Turn off the microphone before playback.')
+            return
+        message=self.advice.get()
+        if not message:return
+        token=self.cancel
+        def play():
+            try:
+                import devices, winsound
+                data=devices.speak(message)
+                if not token.is_set():winsound.PlaySound(data,winsound.SND_MEMORY)
+            except Exception:self.events.put((token,'status','Set up VAANI_PIPER and a local voice on Windows.'))
+        threading.Thread(target=play,daemon=True).start()
+
+    def open_app(self):
+        if self.busy:return
+        from tkinter import messagebox
+        import subprocess
+        apps={'open notepad':'notepad.exe','open calculator':'calc.exe',
+              'నోట్‌ప్యాడ్ తెరువు':'notepad.exe','నోట్ ప్యాడ్ తెరువు':'notepad.exe',
+              'క్యాలిక్యులేటర్ తెరువు':'calc.exe','नोटपैड खोलो':'notepad.exe','कैलकुलेटर खोलो':'calc.exe'}
+        exe=apps.get(self.command.get().strip().casefold())
+        if not exe or sys.platform!='win32':
+            self.status.set('Windows only · say open notepad or open calculator.')
+            return
+        if messagebox.askyesno('Open app',f'Open {exe} and release the current window?'):
+            self.stop()
+            try:subprocess.Popen([os.path.join(os.environ['SystemRoot'],'System32',exe)])
+            except OSError:self.status.set('Could not open that application.')
+            else:self.status.set('Select Pin in 4s to work in the new window.')
 
     def practice(self):
         if self.busy:return
@@ -161,7 +202,7 @@ class Panel:
     def preview(self):
         if self.busy:return
         from intent import preview
-        try:self.show_plan(preview(self.command.get()))
+        try:self.show_plan(preview(normalize(self.command.get())))
         except ValueError as e:self.status.set(str(e))
 
     def display(self,img):
@@ -199,8 +240,12 @@ class Panel:
         def hear(line):
             if token.is_set():return
             self.events.put((token,'speech',line))
+        def interrupt():
+            if not token.is_set() and self.mode in ('run','plan','guide','watch','controls') and self.busy:
+                self.cancel.set()
+                self.interrupted.set()
         def work():
-            try:record(token,lang,hear)
+            try:record(token,lang,hear,interrupt)
             except Exception:self.events.put((token,'micerror',None))
         threading.Thread(target=work,daemon=True).start()
 
@@ -208,6 +253,11 @@ class Panel:
         if sys.platform=='win32' and (self.busy or self.pin or not self.mic_stop.is_set()):
             import ctypes
             if ctypes.windll.user32.GetAsyncKeyState(27)&0x8000:self.stop()
+        if self.interrupted.is_set():
+            self.interrupted.clear()
+            self.plan=()
+            self.steps.delete(0,'end')
+            self.advice.set('Audio interrupted the routine. Check the window and preview again.')
         while not self.events.empty():
             token,kind,data=self.events.get()
             if kind=='done' and token is self.cancel:
@@ -227,12 +277,12 @@ class Panel:
                 self.listening.set('Mic off')
                 self.status.set('Check microphone, sounddevice and faster-whisper.')
             elif kind=='speech':
-                if data.casefold() in ('stop','cancel','ఆపు','रुको'):self.stop()
+                if data.strip().casefold() in STOP:self.stop()
                 else:
                     self.command.set(data)
                     if not self.busy:self.preview()
                     else:self.advice.set('Command changed. Review the new text before preview.')
-        self.root.after(45,self.poll)
+        self.root.after(25,self.poll)
 
     def begin(self,mode):
         if self.busy:return
@@ -248,8 +298,11 @@ class Panel:
             self.steps.delete(0,'end')
             self.window.set('Selecting a new target')
         plan,pin,goal,model=self.plan,self.pin,self.command.get(),self.model.get()
-        if mode=='run':self.plan=()
+        if mode in ('run','plan'):
+            self.plan=()
+            if mode=='plan':self.steps.delete(0,'end')
         token=self.cancel=threading.Event()
+        self.mode=mode
         self.busy=True
         self.advice.set('Keep this panel outside the target. Move the pointer during execution to stop.')
         def send(k,v):self.events.put((token,k,v))
@@ -275,30 +328,27 @@ class Panel:
                             native_ocr()
                     self.execute(d,plan,send,token)
                 elif mode=='watch':
-                    previous=None
-                    for i in range(60):
-                        if token.is_set():return
-                        image=d.frame()
-                        send('image',image)
-                        fingerprint=image.convert('L').resize((100,70)).tobytes()
-                        if fingerprint!=previous:
-                            send('status',f'Watching changes · {i+1}/60')
-                            send('advice',' '.join(w[0] for w in words(image)) or 'No readable text')
-                            previous=fingerprint
-                        if token.wait(.45):return
-                    send('status','Watch ended.')
+                    watch(d,send,token)
+                elif mode=='controls':
+                    if sys.platform!='win32':raise Halt('Controls needs Windows UI Automation.')
+                    rows=controls(d)
+                    send('image',annotate(d.frame(),rows))
+                    send('advice',' · '.join(i[0] for i in rows) or 'No visible buttons')
+                    send('status','Visible Windows buttons · guidance only')
                 else:
                     image=d.frame()
                     send('image',image)
                     send('status','Waiting for local inference…')
                     if mode=='plan':
+                        start=time.monotonic()
                         send('plan',suggest(goal,image,model))
+                        send('advice',f'Plan took {time.monotonic()-start:.2f} seconds. Review before running.')
                     else:
                         import assistant_core
                         image.thumbnail((1024,1024))
                         buf=io.BytesIO()
                         image.save(buf,'JPEG',quality=80)
-                        result=assistant_core.ask(goal,base64.b64encode(buf.getvalue()).decode(),'qwen2.5vl:3b' if model.startswith('qwen3:') else model)
+                        result=assistant_core.ask(goal,base64.b64encode(buf.getvalue()).decode(),'qwen2.5vl:3b' if model.startswith('qwen3:') or model=='llama.cpp' else model)
                         draw=ImageDraw.Draw(image)
                         for x,y,w,h in result.get('boxes',[]):
                             draw.rectangle((x*image.width/1000,y*image.height/1000,(x+w)*image.width/1000,(y+h)*image.height/1000),outline='yellow',width=3)
@@ -343,7 +393,7 @@ class Panel:
                 except Exception:
                     token.set()
                     break
-                finished.wait(.20)
+                finished.wait(.10)
         threading.Thread(target=video,daemon=True).start()
         try:Runner(d,report,token).run(plan)
         finally:finished.set()

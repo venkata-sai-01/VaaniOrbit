@@ -84,8 +84,8 @@ function parse(raw){
   if(parts.length>5)throw Error('Use up to five steps.');
   return parts.map(s=>{
     const key=s.trim().toLowerCase();
-    if(/^(compare( this)? job|check job|compare)$/.test(key))return ['Compare listing'];
-    if(/^(draft application|draft|prepare my application)$/.test(key))return ['Draft application'];
+    if(/^(compare( this)? job|check job|compare|ఉద్యోగం పోల్చు|नौकरी की तुलना करो)$/.test(key))return ['Compare listing'];
+    if(/^(draft application|draft|prepare my application|దరఖాస్తు తయారు చేయి|आवेदन तैयार करो)$/.test(key))return ['Draft application'];
     if(/^(read note|read aloud|చదువు|पढ़ो)$/.test(key))return ['Read document'];
     const note=s.match(/^(?:note|గమనిక|नोट)\s+(.+)/i);
     if(note)return ['Add note',note[1]];
@@ -192,7 +192,7 @@ $('stream').onclick=e=>{
 };
 function transcript(text){
   let line=text.trim().replace(/[.।!?]$/,'');
-  if(/^(stop|cancel|ఆపు|रुको)$/i.test(line))return stop();
+  if(/^(stop|cancel|ఆపు|ఆపండి|రద్దు|रुको|रुकिए|रोकें|बंद करो)$/i.test(line))return stop();
   const wake=$('wake').value.trim().toLowerCase();
   if(wake&&!line.toLowerCase().startsWith(wake+' ')&&!line.toLowerCase().startsWith(wake+','))return;
   if(wake)line=line.slice(wake.length).replace(/^[ ,]+/,'');
@@ -206,7 +206,9 @@ $('mic').onclick=()=>{
   r.onresult=e=>{
     if(rec!==r)return;level=1;
     for(let i=e.resultIndex;i<e.results.length;i++){
-      const part=e.results[i];if(part.isFinal)transcript(part[0].transcript);else tell(part[0].transcript)
+      const part=e.results[i];const spoken=part[0].transcript.trim();
+      if(/^(stop|cancel|ఆపు|ఆపండి|రద్దు|रुको|रुकिए|रोकें|बंद करो)[.!?।]?$/i.test(spoken)){stop();return}
+      if(part.isFinal)transcript(spoken);else tell(spoken)
     }
   };
   r.onerror=()=>{if(rec===r)tell('Check microphone permission or type instead.')};
@@ -316,3 +318,12 @@ $('laptop').onclick=()=>{
   $('desktopMovie').play().catch(()=>tell('Press play to view the desktop recording.'))
 };
 $('laptopGuide').onclose=()=>$('desktopMovie').pause();
+
+const phrases=['Point help then click next','సహాయం చూపించు తర్వాత తదుపరి క్లిక్ చేయి','मदद दिखाओ फिर अगला पर क्लिक करो'];
+const languages=all('#phrases button');
+function exampleAt(index){
+  languages.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  $('example').textContent=phrases[index];
+}
+languages.forEach((button,i)=>button.onclick=()=>exampleAt(i));
+exampleAt(0);

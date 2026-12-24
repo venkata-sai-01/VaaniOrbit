@@ -42,3 +42,13 @@ dialog{width:min(480px,95vw);color:inherit}dialog::backdrop{background:#0c1c33a8
 #laptopGuide a{display:inline-block;margin-bottom:4px}
 #desktopMovie{background:#121a27;max-height:39vh;aspect-ratio:960/510}
 @media(max-width:520px){header{flex-wrap:wrap;gap:9px}header nav{width:100%;justify-content:space-between}header nav a{display:block;font-size:12px;padding:7px}}
+.release{background:linear-gradient(125deg,#10243c,#133f48);color:#fff;border-radius:21px;padding:22px;margin:16px 0}
+.release small{letter-spacing:2px;color:#9de7d7;font-weight:650}
+.release h3{margin:10px 0;font-size:21px}
+.release p,.release output{color:#e0ecfa}
+#phrases{display:flex;gap:6px;flex-wrap:wrap}
+#phrases button{border:1px solid #7495a7;background:transparent;color:#fff;padding:7px 13px}
+#phrases [aria-pressed=true]{background:#c0f6dd;color:#153136;border-color:transparent}
+#example{display:block;margin:14px 0 6px;font-size:17px;min-height:48px}
+#previewSteps{color:#a5d7ff;font-size:14px;margin-bottom:17px}
+.release a{color:white;font-weight:650;text-decoration:underline}
