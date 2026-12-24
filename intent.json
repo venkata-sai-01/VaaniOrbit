@@ -1,0 +1,37 @@
+{
+  "point": {
+    "at": 12,
+    "can": 18,
+    "could": 18,
+    "find": 12,
+    "for": 24,
+    "highlight": 12,
+    "kindly": 18,
+    "locate": 12,
+    "me": 36,
+    "move": 12,
+    "now": 24,
+    "please": 18,
+    "point": 12,
+    "show": 12,
+    "to": 12,
+    "you": 36
+  },
+  "read screen": {
+    "about": 12,
+    "can": 18,
+    "check": 12,
+    "could": 18,
+    "describe": 12,
+    "for": 24,
+    "inspect": 12,
+    "kindly": 18,
+    "me": 36,
+    "now": 24,
+    "please": 18,
+    "read": 12,
+    "scan": 12,
+    "tell": 12,
+    "you": 36
+  }
+}

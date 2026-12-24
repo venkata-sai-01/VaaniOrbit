@@ -68,4 +68,15 @@ class Tests(unittest.TestCase):
                 else:self.assertRaises(ValueError,suggest,'next',None,'qwen3:4b')
 
 
+class PreviewTests(unittest.TestCase):
+    def test_offline(self):
+        from intent import preview
+        for text in ['please locate the next button','can you highlight next for me?', 'show me the next label now', 'kindly find next']:
+            self.assertEqual(preview(text),parse('point next'))
+        for text in ['can you describe my window?', 'please read this screen', 'inspect the window now', 'kindly scan my screen']:
+            self.assertEqual(preview(text),parse('read screen'))
+        for text in ['do not locate next','show next and help','delete next','read next','highlight screen','send next','find next click','show me help then delete']:
+            self.assertRaises(ValueError,preview,text)
+
+
 if __name__=='__main__':unittest.main()

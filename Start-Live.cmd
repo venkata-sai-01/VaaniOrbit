@@ -9,12 +9,12 @@ if not exist ".live-env\Scripts\python.exe" (
     if errorlevel 1 goto failed
 )
 set "PY=.live-env\Scripts\python.exe"
-if not exist ".live-env\ready-07" (
+if not exist ".live-env\ready-08" (
     "%PY%" -m pip install -r requirements.txt
     if errorlevel 1 goto failed
     "%PY%" -c "import tkinter,pyautogui,win32gui,rapidocr_onnxruntime,PIL"
     if errorlevel 1 goto failed
-    echo OK>.live-env\ready-07
+    echo OK>.live-env\ready-08
 )
 "%PY%" live.py
 if errorlevel 1 goto failed

@@ -11,7 +11,7 @@ from tkinter import ttk
 import wave
 
 from PIL import Image,ImageDraw,ImageTk,ImageGrab
-from flight import Runner,Halt,parse,suggest,words
+from flight import Runner,Halt,suggest,words
 from target import Desktop
 
 DARK='#12283a'
@@ -22,18 +22,44 @@ ICE='#e9f1f5'
 def record(stop,lang,emit):
     import sounddevice as sd
     import devices
-    with sd.RawInputStream(samplerate=16000,channels=1,dtype='int16',blocksize=1600) as mic:
+    devices.whisper()
+    if stop.is_set():return
+    blocks=queue.Queue(maxsize=90)
+    overflow=threading.Event()
+
+    def collect(data,frames,timing,status):
+        if stop.is_set():raise sd.CallbackStop
+        if status.input_overflow:overflow.set()
+        try:blocks.put_nowait(bytes(data))
+        except queue.Full:overflow.set()
+
+    with sd.RawInputStream(samplerate=16000,channels=1,dtype='int16',blocksize=1600,callback=collect):
+        from collections import deque
+        lead=deque(maxlen=3)
+        clip=[]
+        quiet=0
         while not stop.is_set():
+            if overflow.is_set():raise RuntimeError('Audio exceeded buffer')
+            try:block=blocks.get(timeout=.2)
+            except queue.Empty:continue
+            samples=memoryview(block).cast('h')
+            voiced=sum(abs(v) for v in samples)>180*len(samples)
+            if not clip and not voiced:
+                lead.append(block)
+                continue
+            if not clip:
+                clip.extend(lead)
+                lead.clear()
+            clip.append(block)
+            quiet=0 if voiced else quiet+1
+            if quiet<6 and len(clip)<80:continue
             audio=io.BytesIO()
             with wave.open(audio,'wb') as f:
                 f.setparams((1,2,16000,0,'NONE',''))
-                for _ in range(30):
-                    if stop.is_set():return
-                    f.writeframes(bytes(mic.read(1600)[0]))
-            mic.stop()
+                f.writeframes(b''.join(clip))
+            clip.clear()
             line=devices.transcribe(audio.getvalue(),lang).strip(' .!?।')
-            if not stop.is_set() and line:emit(line)
-            if not stop.is_set():mic.start()
+            if not stop.is_set() and not overflow.is_set() and line:emit(line)
 
 
 class Panel:
@@ -49,7 +75,7 @@ class Panel:
         self.command=tk.StringVar(value='type hello then click practice then wait for complete')
         self.status=tk.StringVar(value='Open Practice or choose a visible test window.')
         self.window=tk.StringVar(value='No window selected')
-        self.model=tk.StringVar(value='qwen2.5vl:3b')
+        self.model=tk.StringVar(value='qwen3:1.7b')
         self.language=tk.StringVar(value='en')
         self.advice=tk.StringVar(value='Check the preview before running. Stop releases capture.')
         self.listening=tk.StringVar(value='Mic off')
@@ -92,7 +118,7 @@ class Panel:
         self.steps.pack(fill='x',padx=14,pady=4)
         bar=row()
         ttk.Combobox(bar,textvariable=self.model,state='readonly',width=15,
-                     values=('qwen2.5vl:3b','qwen3:4b','ui-tars','icons','paddle','florence')).pack(side='left')
+                     values=('qwen3:1.7b','qwen2.5vl:3b','qwen3:4b','ui-tars','icons','paddle','florence')).pack(side='left')
         button(bar,'AI plan',lambda:self.begin('plan'))
         button(bar,'Guide',lambda:self.begin('guide'))
         bar=row()
@@ -134,7 +160,8 @@ class Panel:
 
     def preview(self):
         if self.busy:return
-        try:self.show_plan(parse(self.command.get()))
+        from intent import preview
+        try:self.show_plan(preview(self.command.get()))
         except ValueError as e:self.status.set(str(e))
 
     def display(self,img):
@@ -168,7 +195,7 @@ class Panel:
             return
         token=self.mic_stop=threading.Event()
         lang=self.language.get()
-        self.listening.set('Mic on · 3s')
+        self.listening.set('Mic on · local')
         def hear(line):
             if token.is_set():return
             self.events.put((token,'speech',line))
@@ -271,7 +298,7 @@ class Panel:
                         image.thumbnail((1024,1024))
                         buf=io.BytesIO()
                         image.save(buf,'JPEG',quality=80)
-                        result=assistant_core.ask(goal,base64.b64encode(buf.getvalue()).decode(),model)
+                        result=assistant_core.ask(goal,base64.b64encode(buf.getvalue()).decode(),'qwen2.5vl:3b' if model.startswith('qwen3:') else model)
                         draw=ImageDraw.Draw(image)
                         for x,y,w,h in result.get('boxes',[]):
                             draw.rectangle((x*image.width/1000,y*image.height/1000,(x+w)*image.width/1000,(y+h)*image.height/1000),outline='yellow',width=3)
