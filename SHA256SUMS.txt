@@ -6,5 +6,5 @@ a3abbccc14df80ad05ff5bf952fc9c8d8d80e57d90eddba3044f7509fab7351a  laptop.mp4
 230a17255b6ef1be658d186d61f90c3a6ead007c9ed45bacd14dcb39c673142d  VaaniOrbit-Desktop-0.9.zip
 1946f888470be63b43b4b63cdfb8b6e408e3bff835a6e1b065adb23e4e2da8a9  VaaniOrbit-Source-0.9.zip
 a0d5694be2a3ab1a3e8c41e75a13b19e3c5ba980b8ad6d8cf0aeaea8c4f3e063  VaaniOrbit-Setup-0.9.zip
-4e2fad215055cf53828f3757dfcbd340f290ab6370bedb232c9611792ddbb691  VaaniOrbit-Desktop-0.9.1.zip
-199b9231910859171a5c47306e287060162b9e9b9da1cdda012c29c051d96a05  VaaniOrbit-Source-0.9.1.zip
+162f958ddb132575700d548a83ba742e7536517ff5468ed64eb5ff945365ae92  VaaniOrbit-Desktop-0.9.1.zip
+764bf9d0f3c5f0ff5652afa632b8b379c21ee86c713d6ea6c29cf5355609dddb  VaaniOrbit-Source-0.9.1.zip

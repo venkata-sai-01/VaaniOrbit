@@ -3,6 +3,9 @@ import sys
 if '--isolated' not in sys.argv:raise SystemExit('Requires isolated desktop.')
 import tkinter as tk
 from live import Panel
+import flight
+from PIL import ImageGrab
+import pytesseract
 import time
 root=tk.Tk()
 app=Panel(root)
@@ -30,6 +33,10 @@ def verify():
     if app.busy:return root.after(200,verify)
     print('Route check',label['text'],app.status.get(),round(time.monotonic()-start,2),flush=True)
     passed=label['text']=='Complete' and app.status.get()=='Found "complete" after 2 clicks'
+    if not passed:
+        x,y=window.winfo_rootx(),window.winfo_rooty()
+        frame=ImageGrab.grab((x,y,x+window.winfo_width(),y+window.winfo_height()))
+        print('Practice OCR',flight.words(frame),pytesseract.image_to_string(frame,config='--psm 6'))
     root.quit()
 start=time.monotonic()
 root.after(400,pin)

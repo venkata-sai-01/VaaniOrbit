@@ -103,11 +103,11 @@ def rapid_words(image):
             for box,s,score in data or [] if s.strip() and float(score)>=.65]
 
 
-def words(image):
+def words(image,psm=11):
     if sys.platform=='win32' and not shutil.which('tesseract'):
         return rapid_words(image)
     import pytesseract
-    data=pytesseract.image_to_data(image,output_type=pytesseract.Output.DICT,timeout=5,config='--psm 11')
+    data=pytesseract.image_to_data(image,output_type=pytesseract.Output.DICT,timeout=5,config=f'--psm {psm}')
     return [(s.strip(),data['left'][i]+data['width'][i]//2,data['top'][i]+data['height'][i]//2)
             for i,s in enumerate(data['text']) if s.strip() and float(data['conf'][i])>=55]
 
@@ -248,7 +248,17 @@ class Navigator(Runner):
             return tuple(word.strip().casefold() for word,x,y in rows if word.strip())
         def read():
             check()
-            rows=self.observe()
+            if self.scan is words:
+                frame=self.d.frame()
+                rows=self.scan(frame)
+                if not contains(rows,scope.goal) and not any(t.casefold() in scope.allowed for t,_,_ in rows):
+                    check()
+                    # Flatten light button chrome and try block segmentation on the same pixels.
+                    contrast=frame.convert('L').point(lambda value: 255 if value>155 else 0).convert('RGB')
+                    retry=words(contrast,psm=6)
+                    if any(t.casefold() in scope.allowed for t,_,_ in retry):
+                        rows=rows+retry
+            else:rows=self.observe()
             check()
             return rows
         def stable(previous):

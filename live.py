@@ -188,7 +188,10 @@ class Panel:
         def advance():
             label.configure(text='Overview')
             control.configure(text='View',command=finish)
-        control=tk.Button(w,text='Next',font=('Arial',26),command=advance)
+        control=tk.Button(w,text='Next',font=('Arial',28),command=advance,
+                          relief='flat',borderwidth=0,highlightthickness=0,
+                          fg='#10151f',bg='#daf5ea',activebackground='#daf5ea',
+                          activeforeground='#10151f',padx=42,pady=18)
         control.pack(pady=20)
         self.command.set('find complete using next or view')
         self.status.set('Pin this practice window, preview the goal and approve.')
