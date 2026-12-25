@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
-with ZipFile('VaaniOrbit-Browser-0.5.zip') as archive, sync_playwright() as pw:
+with ZipFile('VaaniOrbit-Chrome-1.0.zip') as archive, sync_playwright() as pw:
     assert archive.read('jobs.js').decode('utf-8').replace('\r\n','\n')==Path('jobs.js').read_text(encoding='utf-8')
     browser=pw.chromium.launch()
     page=browser.new_page()
@@ -41,3 +41,53 @@ with ZipFile('VaaniOrbit-Browser-0.5.zip') as archive, sync_playwright() as pw:
         assert page.locator('input').evaluate('el=>el.files[0].name')=='fiction.txt'
     browser.close()
     print('Fictional listing and form passed. No submission.')
+
+import sys,json
+from playwright.sync_api import expect
+if sys.platform=='linux':
+ with TemporaryDirectory() as tmp,sync_playwright() as pw:
+    folder=Path(tmp)/'extension'
+    with ZipFile('VaaniOrbit-Chrome-1.0.zip') as archive:archive.extractall(folder)
+    manifest=json.loads((folder/'manifest.json').read_text(encoding='utf8'))
+    assert 'host_permissions' not in manifest
+    for test in [False,True]:
+        if test:
+            manifest['host_permissions']=['https://example.org/*']
+            (folder/'manifest.json').write_text(json.dumps(manifest),encoding='utf8')
+        ctx=pw.chromium.launch_persistent_context(str(Path(tmp)/str(test)),channel='chromium',headless=True,args=[f'--disable-extensions-except={folder}',f'--load-extension={folder}'])
+        worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=20000)
+        origin=worker.url.rsplit('/',1)[0]
+        panel=ctx.new_page()
+        errors=[]
+        panel.on('pageerror',lambda err:errors.append(str(err)))
+        panel.goto(origin+'/popup.html')
+        expect(panel.locator('#talk')).to_be_visible()
+        assert panel.evaluate('typeof chrome.sidePanel.open')=='function'
+        assert not errors,errors
+        if not test:
+            print('Shipped extension loaded in Chromium with side panel API')
+            ctx.close()
+            continue
+        site=ctx.pages[0]
+        site.route('https://example.org/**',lambda r:r.fulfill(content_type='text/html',body='''<h1>Welcome</h1><button onclick="this.textContent='View';document.querySelector('h1').textContent='Overview';this.onclick=()=>{document.querySelector('h1').textContent='Complete';this.remove()}">Next</button>'''))
+        site.goto('https://example.org/practice')
+        site.bring_to_front()
+        panel.wait_for_timeout(500)
+        def run(command):
+            panel.evaluate('(cmd)=>{document.querySelector("#command").value=cmd;document.querySelector("#preview").click()}',command)
+            expect(panel.locator('#proposal')).to_be_visible(timeout=5000)
+            panel.evaluate('document.querySelector("#execute").click()')
+        def check(text):expect(panel.locator('#feedback')).to_contain_text(text,timeout=9000)
+        run('Read headings');check('Welcome')
+        run('Click next');panel.wait_for_timeout(250);panel.evaluate('document.querySelector("#stop").click()');panel.wait_for_timeout(1300)
+        expect(site.locator('h1')).to_have_text('Welcome')
+        run('Find complete using Next or View');check('2 clicks')
+        expect(site.locator('h1')).to_have_text('Complete')
+        site.set_content('<button>Next</button><button>Next</button>');run('click next');check('More than one')
+        site.set_content('<form><button>Next</button></form>');run('click next');check('Form')
+        panel.evaluate('document.querySelector("#name").value="Sample"')
+        ctx.new_page().bring_to_front()
+        expect(panel.locator('#name')).to_have_value('')
+        assert not errors,errors
+        print('Panel checks passed')
+        ctx.close()

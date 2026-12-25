@@ -4,7 +4,7 @@ function clear(){pending=null;el('fill').hidden=true;el('status').textContent=''
 document.addEventListener('input',clear);
 async function tabNow(){
  const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
- if(!tab||!tab.url.startsWith('https://'))throw Error();
+ if(!tab||!tab.url?.startsWith('https://'))throw Error();
  return tab;
 }
 el('review').onclick=async()=>{

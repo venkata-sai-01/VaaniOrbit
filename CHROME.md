@@ -1,0 +1,13 @@
+# VaaniOrbit for desktop Chrome 116+
+
+Download [the ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.0.zip), extract it and review the source. Open `chrome://extensions`, enable Developer mode and select **Load unpacked**. Choose the folder containing manifest.json. Pin VaaniOrbit.
+
+Open an HTTPS page and click the toolbar icon. Type **Read headings**, select Preview, check the site and select Run. Use **Set up microphone** for voice, return to the site, select a language and press Speak. Chrome may process audio online. Speech is one command at a time. Recognition only prepares a preview.
+
+- Try **Scroll down**, **Scroll up**, **List controls**, **Highlight Careers** or **Click Next**.
+- Telugu examples include కిందికి వెళ్లు and శీర్షికలు చదువు. Hindi examples include नीचे जाओ and शीर्षक पढ़ो.
+- **Find complete using Next or View** checks visible page text between up to six clicks. Allowed English labels are Next, Previous, More, Show more, View, Details and Expand. Use on trusted pages only. Any site can attach unexpected effects to a button. A text match does not prove success.
+- Press Stop or Escape to interrupt pending navigation. Clicks already sent cannot be undone. Ambiguous targets, forms and links require manual navigation.
+- Job review reads up to 40,000 characters of rendered page text. Review contact values and the destination before filling. Websites may capture edits immediately. Submit manually.
+
+This unpacked extension uses activeTab, scripting and sidePanel. It runs on the selected page's main document. It has no persistent site permissions, telemetry, desktop control or model server. Test voice recognition on your hardware. To update, replace the extracted files and press Reload in Chrome's extension manager.

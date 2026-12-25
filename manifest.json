@@ -1,1 +1,9 @@
-{"manifest_version":3,"name":"VaaniOrbit • Job review","version":"0.5.0","description":"Review a visible vacancy and fill selected contact fields after confirmation.","permissions":["activeTab","scripting"],"action":{"default_popup":"popup.html"}}
+{
+ "manifest_version":3,"minimum_chrome_version":"116",
+ "name":"VaaniOrbit • Voice navigation","version":"1.0.0",
+ "description":"Speak or type a command, preview navigation and review job listings on a selected tab.",
+ "permissions":["activeTab","scripting","sidePanel"],
+ "action":{"default_title":"Open VaaniOrbit on this page"},
+ "background":{"service_worker":"orbit-worker.js"},
+ "side_panel":{"default_path":"popup.html"}
+}

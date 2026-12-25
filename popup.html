@@ -1,6 +1,21 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>VaaniOrbit</title>
-<style>body{width:350px;margin:16px;background:#f3f6f1;color:#153f39;font:14px/1.5 system-ui}h2{margin:0}input,textarea,button{width:100%;font:inherit;box-sizing:border-box;border-radius:8px;padding:8px;margin:3px 0 8px;border:1px solid #bbd7cf}button{background:#124c42;color:white;cursor:pointer}pre{font:inherit;white-space:pre-wrap}#status{font-weight:600;overflow-wrap:anywhere}small{display:block;margin:6px 0}</style>
-<h2>VaaniOrbit · Job review</h2>
+<link rel="stylesheet" href="orbit.css">
+<header><strong>◉ VaaniOrbit</strong><button id="stop">■ Stop</button></header>
+<main>
+<h2>Guide this tab</h2>
+<p>Click the toolbar icon on an HTTPS page to grant access.</p>
+<section>
+<input id="command" aria-label="Command" placeholder="Try “highlight Careers”" maxlength="160" autocomplete="off">
+<div><select id="lang" aria-label="Voice language"><option value="en-IN">English</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option></select>
+<button id="talk">● Speak</button><button id="preview">Preview</button></div>
+<small>Chrome may process speech online. <a target="_blank" href="mic.html">Set up microphone</a></small>
+</section>
+<p id="feedback" role="status">Ready for a command.</p>
+<section id="proposal" hidden><p id="plan"></p><button id="execute">Run on this tab</button></section>
+<h3>Try a command</h3>
+<div id="examples"><button>Read headings</button><button>List controls</button><button>Scroll down</button><button>Scroll up</button><button>Click next</button></div>
+<p>For several steps, try “Find complete using Next or View”. Only use on trusted pages. A click can change the site.</p>
+<details><summary>Job review & contact fields</summary>
 <small>Check the current page for BCA 2027, Bengaluru and LPA mentions. Verify eligibility yourself.</small>
 <label>Minimum LPA<input id="salary" type="number" min="0" step=".1" value="4.5"></label>
 <label>Skills you have, separated by commas<input id="skills"></label>
@@ -10,6 +25,6 @@
 <pre id="report"></pre><textarea id="draft" rows="5" aria-label="Application draft"></textarea>
 <label>Email<input id="email" type="email"></label><label>Phone<input id="phone" type="tel"></label>
 <div id="status" role="status"></div>
-<small>Only use a trusted employer page. Filling fields shares entered contact details with that site, which may save them immediately. The extension never presses Submit. Closing this popup clears its inputs.</small>
+<small>Only use a trusted employer page. Filling fields shares entered contact details with that site, which may save them immediately. The extension never presses Submit. Changing tabs clears these inputs.</small>
 <button id="inspect">Review contact details</button><button id="fill" hidden>Fill selected empty fields</button>
-<script src="jobs.js"></script><script src="popup.js"></script></html>
+</details></main><script src="jobs.js"></script><script src="popup.js"></script><script src="orbit-panel.js"></script></html>
