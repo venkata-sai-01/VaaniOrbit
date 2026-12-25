@@ -1,6 +1,8 @@
 # VaaniOrbit  ·  0.9.1
 
-[Chrome extension 1.1](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.1.zip) · [Installation and voice commands](CHROME.md)
+[Chrome extension 1.2](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [Installation and voice commands](CHROME.md)
+[Microphone training and evaluation](AUDIO.md) · [Privacy](PRIVACY.md)
+
 
 **[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
 
@@ -58,7 +60,7 @@ Speak or type a command, check the steps and decide when to run them. Try **Try 
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Chrome extension](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.1.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.9.1.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Chrome extension](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.9.1.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
 [![The browser workspace with a fictional job listing](web-preview.jpg)](https://vaaniorbit.vercel.app)
 
@@ -67,7 +69,7 @@ Speak or type a command, check the steps and decide when to run them. Try **Try 
 - Pair two browsers, send a text or voice command for PC review, pause between steps and monitor progress. The browser site never controls the operating system.
 - Import TXT skills, draft an application, download notes and set one-time reminders while the tab stays open.
 - Use the [local tools](GUIDE.md#local-tools) for Word, Excel and PowerPoint exports, code suggestions, monitor selection and separately approved résumé uploads.
-- [Browser checks](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) exercise Chromium on a narrow viewport and connect two browser tabs. Microphone quality, physical phone pairing and multi-display hardware remain unverified. Android remains at 0.5. See [Chrome 1.1](CHROME.md) for the side panel.
+- [Browser checks](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) exercise Chromium on a narrow viewport and connect two browser tabs. Microphone quality, physical phone pairing and multi-display hardware remain unverified. Android remains at 0.5. See [Chrome 1.2](CHROME.md) for the side panel.
 
 ### Desktop studio
 

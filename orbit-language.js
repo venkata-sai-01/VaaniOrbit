@@ -34,3 +34,11 @@ function infer(text){
  const [[best,a],[,b]]=Object.entries(scores).sort((x,y)=>y[1]-x[1]);
  return a>=.83&&a-b>=.18?best:null;
 }
+
+const learned=new Map();
+function phraseKey(text){
+ return el('lang').value+'|'+clean(text);
+}
+function interpret(text){
+ return learned.get(phraseKey(text))||infer(text);
+}

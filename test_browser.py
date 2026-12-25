@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
-with ZipFile('VaaniOrbit-Chrome-1.1.zip') as archive, sync_playwright() as pw:
+with ZipFile('VaaniOrbit-Chrome-1.2.zip') as archive, sync_playwright() as pw:
     assert archive.read('jobs.js').decode('utf-8').replace('\r\n','\n')==Path('jobs.js').read_text(encoding='utf-8')
     browser=pw.chromium.launch()
     page=browser.new_page()
@@ -47,14 +47,14 @@ from playwright.sync_api import expect
 if sys.platform=='linux':
  with TemporaryDirectory() as tmp,sync_playwright() as pw:
     folder=Path(tmp)/'extension'
-    with ZipFile('VaaniOrbit-Chrome-1.1.zip') as archive:archive.extractall(folder)
+    with ZipFile('VaaniOrbit-Chrome-1.2.zip') as archive:archive.extractall(folder)
     manifest=json.loads((folder/'manifest.json').read_text(encoding='utf8'))
     assert 'host_permissions' not in manifest
     for test in [False,True]:
         if test:
             manifest['host_permissions']=['https://example.org/*']
             (folder/'manifest.json').write_text(json.dumps(manifest),encoding='utf8')
-        ctx=pw.chromium.launch_persistent_context(str(Path(tmp)/str(test)),channel='chromium',headless=True,args=[f'--disable-extensions-except={folder}',f'--load-extension={folder}'])
+        ctx=pw.chromium.launch_persistent_context(str(Path(tmp)/str(test)),channel='chromium',headless=True,args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',f'--disable-extensions-except={folder}',f'--load-extension={folder}'])
         worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=20000)
         origin=worker.url.rsplit('/',1)[0]
         panel=ctx.new_page()
@@ -65,6 +65,25 @@ if sys.platform=='linux':
         assert panel.evaluate('typeof chrome.sidePanel.open')=='function'
         assert not errors,errors
         if not test:
+            panel.goto(origin+'/mic.html')
+            panel.evaluate('''() => {
+              const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+              navigator.mediaDevices.getUserMedia=async c=>{
+                const stream=await original(c);
+                window.track=stream.getAudioTracks()[0];
+                return stream;
+              }
+            }''')
+            panel.locator('#begin').click()
+            expect(panel.locator('#result')).to_contain_text('Speak now')
+            panel.locator('#stop').click()
+            expect(panel.locator('#result')).to_have_text('Cancelled')
+            assert panel.evaluate('track.readyState')=='ended'
+            panel.locator('#begin').click()
+            expect(panel.locator('#metrics')).to_contain_text('dBFS',timeout=16000)
+            assert panel.evaluate('track.readyState')=='ended'
+            assert not errors,errors
+            print('Simulated mic calibration and cancellation passed')
             print('Shipped extension loaded in Chromium with side panel API')
             ctx.close()
             continue
@@ -78,6 +97,14 @@ if sys.platform=='linux':
             expect(panel.locator('#proposal')).to_be_visible(timeout=5000)
             panel.evaluate('document.querySelector("#execute").click()')
         def check(text):expect(panel.locator('#feedback')).to_contain_text(text,timeout=9000)
+        panel.evaluate('''() => {
+          document.querySelector("#command").value="my special phrase";
+          document.querySelector("#learn").click();
+        }''')
+        check('Remembered')
+        run('my special phrase');check('Welcome')
+        panel.evaluate('document.querySelector("#forget").click()')
+        check('Forgot all')
         run('Read headings');check('Welcome')
         run('శీర్షికలు చదువు');check('Welcome')
         run('शीर्षक पढ़ो');check('Welcome')

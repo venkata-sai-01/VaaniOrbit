@@ -1,2 +1,15 @@
-<!doctype html><meta charset="utf-8"><title>VaaniOrbit microphone</title><link rel="stylesheet" href="orbit.css">
-<main><h2>Allow voice input</h2><p>Chrome may process speech online. This permission check releases the microphone immediately.</p><button>Check microphone</button><p role="status"></p></main><script src="mic.js"></script>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>VaaniOrbit • Microphone check</title>
+<link rel="stylesheet" href="orbit.css">
+<header><strong>◉ VaaniOrbit</strong><span>Local audio check</span></header>
+<main>
+<h2>How does your microphone sound?</h2>
+<p>Read a sentence at your usual volume for six seconds, with short pauses. Try “Show me the next page and read the headings.”</p>
+<section>
+<button id="begin">Check microphone</button> <button id="stop" disabled>■ Stop</button>
+<p><progress max="6" value="0" aria-label="Seconds recorded"></progress></p>
+<strong id="result" role="status">Waiting for you</strong>
+<p id="metrics"></p>
+</section>
+<p>Audio stays in memory on this device during calibration. Stop cancels the sample. This estimates signal quality only.</p>
+<p>Return to your page and choose <b>Test my voice</b> in VaaniOrbit to check actual command recognition. Chrome may process those commands online.</p>
+</main><script src="quality.js"></script><script src="mic.js"></script></html>

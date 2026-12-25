@@ -61,7 +61,7 @@ el('trial').onclick=()=>{
   speech.onresult=e=>{
    if(g!==generation)return;
    const heard=e.results[0][0].transcript;
-   if(infer(heard)===infer(target))hits++;
+   if(interpret(heard)===infer(target))hits++;
    trial++;
    el('score').textContent='Heard “'+heard+'” · '+hits+'/'+trial+' intents matched. '+
     (phrases[trial]?'Next say “'+phrases[trial]+'”':'Finished. Press again to reset.');

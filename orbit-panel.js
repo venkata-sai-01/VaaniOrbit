@@ -1,6 +1,6 @@
 function parseCommand(text){
  const key=text.trim().toLowerCase().replace(/[.।!?]+$/,'').replace(/\s+/g,' ');
- const cmd=infer(text)||key;
+ const cmd=interpret(text)||key;
  if(['stop','read headings','list controls','scroll up','scroll down'].includes(cmd))return {cmd};
  if(/^highlight .{1,80}$/.test(cmd))return {cmd,label:cmd.slice(10)};
  const match=cmd.match(/^(?:click |find (.{1,50}?) using )(.+)$/);
@@ -153,12 +153,27 @@ el('talk').onclick=()=>{
    const choices=Array.from(e.results[0],x=>x.transcript);
    const first=choices[0];
    // Alternate transcripts may only suggest a read or scroll command.
-   const candidate=choices.find(t=>['scroll down','scroll up','read headings','list controls'].includes(infer(t)));
-   el('command').value=infer(first)||/^(click|highlight|find) /i.test(first)?first:(candidate||first);
+   const candidate=choices.find(t=>['scroll down','scroll up','read headings','list controls'].includes(interpret(t)));
+   el('command').value=interpret(first)||/^(click|highlight|find) /i.test(first)?first:(candidate||first);
    preview();
   };
   speech.onerror=()=>{if(g===generation)tell('Check microphone access and connectivity, or type instead.')};
   speech.onend=()=>{if(g===generation){speech=null;el('talk').textContent='● Speak';if(el('feedback').textContent==='Listening…')tell('No speech detected.')}};
   speech.start();tell('Listening…');el('talk').textContent='Listening';
  }catch{tell('Voice unavailable. Type a command.')}
+};
+el('learn').onclick=()=>{
+ const phrase=value('command');
+ stop();
+ if(clean(phrase).length<3||phrase.length>70||infer(phrase)||/^(click|highlight|find) /i.test(phrase)){
+  tell('Use a short, unrecognized phrase. Built-in commands stay unchanged.');
+  return;
+ }
+ const intent=el('meaning').value;
+ if(!['read headings','list controls','scroll up','scroll down'].includes(intent))return;
+ learned.set(phraseKey(phrase),intent);
+ tell('Remembered for this language. Preview before running.');
+};
+el('forget').onclick=()=>{
+ stop();learned.clear();tell('Forgot all taught phrases.');
 };
