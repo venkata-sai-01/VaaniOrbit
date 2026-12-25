@@ -1,10 +1,18 @@
-# VaaniOrbit Sessions · Windows and Linux preview
+# Vaaniqora · Full desktop preview
+
+1. Download and extract the [source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip). Use Python 3.12 and a fresh directory. Install and start Ollama, then run `ollama pull qwen2.5vl:3b`. Downloads require internet and several GB.
+2. Windows 11 users can run **Vaaniqora.cmd**. On macOS with Python 3.12 run `python3.12 session_setup.py --full` once and `.session-env/bin/python vaaniqora.py` to launch. Allow screen capture, microphone and accessibility only as needed.
+3. Run option 4 for diagnostics. For speech, use option 3 once to download Whisper small, reopen and choose 1. Choose 2 for text. Type **preview** first. Ask where to find the File menu in a blank document.
+4. Full desktop shares the visible desktop with the configured model. Close sensitive content and review environment overrides before starting. For actual input, choose **live** and confirm again when prompted. Stay present. Double Escape stops live control. Ctrl+C exits. Review each sensitive action yourself. Model decisions can be wrong.
+5. Full desktop runs the upstream Python CLI, separate from the one-app client below. Hardware, microphone accuracy and live actions need local verification. Use separate extracted folders for the two setups to isolate Python dependencies.
+
+# Vaaniqora Sessions · Windows and Linux preview
 
 Speak or type a task, select a running application, then review the destination and mode. A local Python planner and a native Rust client exchange screen changes, application controls, commands and feedback. Stop closes the client. Use a test document with no personal data.
 
 ## Windows 11
 
-1. Install Python 3.12 x64 with Tcl/Tk and the Python launcher. Download **Sessions-windows-latest** from a successful [workflow run](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml). Extract the artifact and its inner ZIP to a short directory such as C:\Orbit. The [source ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Sessions.zip) also works with Rust stable and Visual Studio C++ build tools.
+1. Install Python 3.12 x64 with Tcl/Tk and the Python launcher. Download **Sessions-windows-latest** from a successful [workflow run](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml). Extract the artifact and its inner ZIP to a short directory such as C:\Orbit. The [source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) also works with Rust stable and Visual Studio C++ build tools.
 2. Review the files, then double-click **Start-Sessions.cmd**. Setup installs Python dependencies in .session-env, builds a missing native client and runs a simulated connection check. It requires internet on first use. The binary is unsigned.
 3. Select **Practice demo**. It runs a scripted model on simulated windows without a microphone, Ollama or actual input.
 4. For real tasks, install Ollama, start it, then run the following once. Allow several GB of disk space.

@@ -20,4 +20,13 @@ class Sessions(unittest.TestCase):
                        ('guide','notepad',''),('background','WindowsTerminal','go')]:
             with self.assertRaises(ValueError):arguments(*values)
 
+    def test_full_desktop(self):
+        from vaaniqora import command
+        for live in (False,True):
+            args=command('voice','',live,'test.toml','tmp')
+            self.assertIn('--live' if live else '--dry-run',args)
+            self.assertIn('--voice',args)
+            self.assertNotIn('--yes-live',args)
+            self.assertNotIn('--no-confirm',args)
+        with self.assertRaises(ValueError):command('text','',True,'config','tmp')
 if __name__=='__main__':unittest.main()

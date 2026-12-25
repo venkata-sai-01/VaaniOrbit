@@ -1,18 +1,22 @@
-# VaaniOrbit · Sessions
+# Vaaniqora · Voice and screen control
 
-[Download desktop session source](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Sessions.zip) · [Windows and Linux setup](SESSIONS.md) · [Builds and precompiled clients](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml)
+[Website](https://vaaniorbit.vercel.app) · [Source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) · [Setup](SESSIONS.md) · [Builds](https://github.com/venkata-sai-01/Vaaniqora/actions)
 
-**Try the new desktop workflow.** Choose one app, dictate or type an instruction, review the mode and watch the session log. Practice demo uses simulated input. Guide and dry-run leave the app unchanged. Background can interact with the selected app. Uses the MIT-licensed Freefall runtime with a VaaniOrbit launcher. See [scope and attribution](SESSIONS.md).
+**Full desktop preview** · Windows and macOS. Run the upstream Freefall Python loop with a local Ollama vision model, voice activity detection, Whisper speech recognition and interactive live consent. Preview first. Double Escape stops live control.
+
+**One application** · Windows and Linux X11. Choose a target and use guide, dry-run or background mode. The practice demo uses simulated windows.
+
+Vaaniqora is an independent distribution based on [Freefall 0.3.1 source](https://github.com/walidboulanouar/freefall/tree/a85dec96ac00fbbd59b36a1f308a3b57c9a1c16a). The archive includes its MIT license, Python engine, protocol, Rust clients and tests. The upstream Swift app, updater and release infrastructure are separate. Existing VaaniOrbit package names remain for compatibility. The browser playground does not control your OS.
 
 ## Other editions
 
-[Chrome extension 1.2](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [Installation and voice commands](CHROME.md)
+[Chrome extension 1.2](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [Installation and voice commands](CHROME.md)
 [Microphone training and evaluation](AUDIO.md) · [Privacy](PRIVACY.md)
 
 
-**[Classic desktop 0.9.1](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
+**[Classic desktop 0.9.1](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
 
-[Full test runs and Windows installer artifacts](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml) · [Checksums](SHA256SUMS.txt)
+[Full test runs and Windows installer artifacts](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml) · [Checksums](SHA256SUMS.txt)
 
 ### Goal navigation
 
@@ -43,7 +47,7 @@ These examples need matching English labels in the target. **Watch OCR** streams
 | Guide | Ask “where is the search box?” | Qwen2.5-VL sees one image of the pinned area |
 | Stop | Press Esc on Windows | Pending input stops and the panel releases the pin |
 
-[Model checks on GitHub Actions](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51509821303) use a public speech recording, a simple instruction and a generated shape. These are smoke tests. Use the desktop kit for local control. The hosted demo stays inside your browser.
+[Model checks on GitHub Actions](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51509821303) use a public speech recording, a simple instruction and a generated shape. These are smoke tests. Use the desktop kit for local control. The hosted demo stays inside your browser.
 
 ## Live desktop mode
 
@@ -53,7 +57,7 @@ Pin a visible window, review up to six steps and watch the controller check the 
 
 For Classic on Windows 11 x64, extract the entire Classic desktop ZIP and open **Install-AI.cmd**. First setup uses WinGet if needed and downloads several GB. Reopen with **Start-Live.cmd**. Follow the [practice walkthrough](LIVE.md). Try **type hello then click practice then wait for complete**. For typed practice alone, install Python 3.12 with Tk and the launcher and use **Start-Live.cmd** directly.
 
-[Desktop test evidence](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51406701201) includes a real practice window in a virtual X11 desktop and generated-image OCR on Windows. Live currently targets Windows and Linux X11. The older studio remains available on macOS. Android and the Chrome extension remain at 0.5.
+[Desktop test evidence](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51406701201) includes a real practice window in a virtual X11 desktop and generated-image OCR on Windows. Live currently targets Windows and Linux X11. The older studio remains available on macOS. Android and the Chrome extension remain at 0.5.
 
 ## Browser workspace
 
@@ -61,12 +65,12 @@ For Classic on Windows 11 x64, extract the entire Classic desktop ZIP and open *
 
 Speak or type a command, check the steps and decide when to run them. Try **Try an example → Compare & draft → Run plan** to prepare an editable application with fictional data. The website runs in your browser. Install the local tools for computer input and model-based screen guidance.
 
-[![Build and tests](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml)
+[![Build and tests](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml)
 [![Android](https://img.shields.io/badge/Android-10%2B-17665b)](#android)
 [![Desktop](https://img.shields.io/badge/Desktop-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-183c44)](#desktop)
 [![Contributions](https://img.shields.io/badge/contributions-welcome-b8ec91)](CONTRIBUTING.md)
 
-[Android test APK](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Test results](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) · [Chrome extension](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [All sources](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Source-0.9.1.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
+[Android test APK](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-0.5.apk) · [Desktop ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Test results](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51402631306) · [Chrome extension](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [All sources](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Source-0.9.1.zip) · [Checksums](SHA256SUMS.txt) · [Contribute](CONTRIBUTING.md)
 
 [![The browser workspace with a fictional job listing](web-preview.jpg)](https://vaaniorbit.vercel.app)
 
@@ -75,7 +79,7 @@ Speak or type a command, check the steps and decide when to run them. Try **Try 
 - Pair two browsers, send a text or voice command for PC review, pause between steps and monitor progress. The browser site never controls the operating system.
 - Import TXT skills, draft an application, download notes and set one-time reminders while the tab stays open.
 - Use the [local tools](GUIDE.md#local-tools) for Word, Excel and PowerPoint exports, code suggestions, monitor selection and separately approved résumé uploads.
-- [Browser checks](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51402631306) exercise Chromium on a narrow viewport and connect two browser tabs. Microphone quality, physical phone pairing and multi-display hardware remain unverified. Android remains at 0.5. See [Chrome 1.2](CHROME.md) for the side panel.
+- [Browser checks](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51402631306) exercise Chromium on a narrow viewport and connect two browser tabs. Microphone quality, physical phone pairing and multi-display hardware remain unverified. Android remains at 0.5. See [Chrome 1.2](CHROME.md) for the side panel.
 
 ### Desktop studio
 
@@ -88,8 +92,8 @@ Try **“Note buy coffee then read note”**. Select **Preview**, check both ste
 - **Voice and screen** · Open the [advanced studio](GUIDE.md#advanced-studio) for local Whisper, Piper and a same-device WebRTC monitor. Optional providers need separate model files.
 - **Job preparation** · Import a résumé locally and compare a Bengaluru listing. Run the [guided Chrome workflow](GUIDE.md#assisted-application-in-a-separate-chrome-window) to review contact fields. You decide whether to submit.
 - **Android** · Try the new Compose screen for a 60-second screen activity check. It measures brightness changes only.
-- **Desktop** · Try a short drag, a Find shortcut or a list of Windows buttons with controls enabled. The optional [React and Tauri launcher builds](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51345748997) run beside the extracted Python files. GitHub may require sign-in to download build artifacts.
-- **Contributors** · [Pick a first issue](https://github.com/venkata-sai-01/VaaniOrbit/issues) or [run the test suite](CONTRIBUTING.md). Use fictional examples when reporting problems.
+- **Desktop** · Try a short drag, a Find shortcut or a list of Windows buttons with controls enabled. The optional [React and Tauri launcher builds](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51345748997) run beside the extracted Python files. GitHub may require sign-in to download build artifacts.
+- **Contributors** · [Pick a first issue](https://github.com/venkata-sai-01/Vaaniqora/issues) or [run the test suite](CONTRIBUTING.md). Use fictional examples when reporting problems.
 
 ## Core features
 
@@ -101,9 +105,9 @@ Try **“Note buy coffee then read note”**. Select **Preview**, check both ste
 
 ## What was tested
 
-[Five 0.5 checks passed](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51397194395) covering the debug APK, an isolated Linux input test and Chromium on three desktop platforms. The advanced tests import a fictional résumé, compare it via WebSocket and check how a higher minimum changes the result. [The three native launchers compiled separately](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51345748997). Physical device checks, live audio, GPU performance, optional providers and cloud sync still need verification.
+[Five 0.5 checks passed](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51397194395) covering the debug APK, an isolated Linux input test and Chromium on three desktop platforms. The advanced tests import a fictional résumé, compare it via WebSocket and check how a higher minimum changes the result. [The three native launchers compiled separately](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51345748997). Physical device checks, live audio, GPU performance, optional providers and cloud sync still need verification.
 
-[All six earlier 0.4 verification jobs passed](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51341384773). The CI run exercised the Android APK build, browser UI on Windows, macOS and Linux, real input on an isolated Linux display, and a local Ollama model. In a two-image CPU check Qwen identified a red rectangle in 50.52 seconds and a blue one in 45.75 seconds. It returned markers even when asked to omit them. The markers cannot click anything. This small test does not establish real-time response or performance on complex screens.
+[All six earlier 0.4 verification jobs passed](https://github.com/venkata-sai-01/Vaaniqora/actions/runs/51341384773). The CI run exercised the Android APK build, browser UI on Windows, macOS and Linux, real input on an isolated Linux display, and a local Ollama model. In a two-image CPU check Qwen identified a red rectangle in 50.52 seconds and a blue one in 45.75 seconds. It returned markers even when asked to omit them. The markers cannot click anything. This small test does not establish real-time response or performance on complex screens.
 
 Desktop application launches were simulated in browser UI tests. The contact-fill script ran against a synthetic form. Real employer portals, the full extension popup, microphone accuracy and physical phones still need testing.
 
@@ -188,6 +192,6 @@ For opt-in local history, start `python orbit.py --history`. This stores up to 1
 
 ## Testing and contributions
 
-[Workflow runs](https://github.com/venkata-sai-01/VaaniOrbit/actions) · [Beginner tasks](https://github.com/venkata-sai-01/VaaniOrbit/issues) · [Testing guide](CONTRIBUTING.md)
+[Workflow runs](https://github.com/venkata-sai-01/Vaaniqora/actions) · [Beginner tasks](https://github.com/venkata-sai-01/Vaaniqora/issues) · [Testing guide](CONTRIBUTING.md)
 
 VaaniOrbit was formerly VoicePilot. Files with that name and older desktop packages are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.

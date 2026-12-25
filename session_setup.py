@@ -12,7 +12,8 @@ import venv
 root=Path(__file__).resolve().parent
 os.chdir(root)
 win=sys.platform=='win32'
-if not win and not sys.platform.startswith('linux'):
+full='--full' in sys.argv
+if not win and not sys.platform.startswith('linux') and not (full and sys.platform=='darwin'):
     raise SystemExit('Use the classic desktop on this OS.')
 name='freefall-windows' if win else 'freefall-linux'
 binary=name+('.exe' if win else '')
@@ -31,6 +32,10 @@ with tempfile.TemporaryDirectory(prefix='orbit-') as tmp:
             bundle.extractall(source)
     if not (source/'clients/Cargo.toml').is_file():
         raise SystemExit('Extract the complete VaaniOrbit Sessions package before setup.')
+    if full:
+        subprocess.run([python,'-m','pip','install','.[voice,local-stt]'],cwd=source,check=True)
+        subprocess.run([python,'-c','from freefall.cli import main; from freefall.audio import local_speech; assert local_speech.runtime_available()'],check=True)
+        raise SystemExit(0)
     if not Path(binary).exists():
         if not shutil.which('cargo'):
             raise SystemExit('Install Rust stable and system build tools, or use the matching Sessions artifact.')

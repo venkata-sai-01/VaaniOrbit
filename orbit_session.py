@@ -1,4 +1,4 @@
-"""VaaniOrbit Sessions · local controller for the bundled MIT Freefall runtime."""
+"""Vaaniqora Sessions · local controller for the bundled MIT Freefall runtime."""
 import asyncio
 import json
 import os
@@ -96,12 +96,12 @@ def interface():
     import tkinter as tk
     from tkinter import ttk,messagebox
     root=tk.Tk()
-    root.title('VaaniOrbit • Sessions')
+    root.title('Vaaniqora • Sessions')
     root.attributes('-topmost',True)
     root.configure(bg='#102f34')
     frame=ttk.Frame(root,padding=16)
     frame.pack(fill='both',expand=True,padx=4,pady=4)
-    ttk.Label(frame,text='VaaniOrbit   /   Sessions',font=('Arial',16,'bold')).pack(anchor='w')
+    ttk.Label(frame,text='Vaaniqora   /   Sessions',font=('Arial',16,'bold')).pack(anchor='w')
     ttk.Label(frame,text='One app  ·  Local planning  ·  Esc to stop here').pack(anchor='w',pady=6)
     target=tk.StringVar(value='notepad' if WINDOWS else 'gedit')
     task=tk.StringVar(value='Show me where to find the File menu')
