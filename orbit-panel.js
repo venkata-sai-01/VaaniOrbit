@@ -45,7 +45,7 @@ async function operate(action,url){
   }
   if(cmd==='read headings'||cmd==='list controls'){
    const nodes=cmd==='list controls'?controls():Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6')).filter(visible);
-   return nodes.map(label).filter(Boolean).slice(0,16).join(' • ').slice(0,800)||'No visible matches.';
+   return nodes.map(e=>(e.getAttribute('aria-label')||e.innerText||'').trim()).filter(Boolean).slice(0,16).join(' • ').slice(0,800)||'No visible matches.';
   }
   const matches=()=>controls().filter(e=>(labels||[action.label]).includes(label(e)));
   const reached=()=>goal&&norm(document.body.innerText).includes(goal);
