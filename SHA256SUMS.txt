@@ -9,3 +9,4 @@ a0d5694be2a3ab1a3e8c41e75a13b19e3c5ba980b8ad6d8cf0aeaea8c4f3e063  VaaniOrbit-Set
 162f958ddb132575700d548a83ba742e7536517ff5468ed64eb5ff945365ae92  VaaniOrbit-Desktop-0.9.1.zip
 764bf9d0f3c5f0ff5652afa632b8b379c21ee86c713d6ea6c29cf5355609dddb  VaaniOrbit-Source-0.9.1.zip
 b9b570ad712593f30df8a851e4501acb01bbb33deab0a27966a1e765e4d5c51f  VaaniOrbit-Chrome-1.0.zip
+d7995e952f61382c5f5d1ed358219691f5a6894dd7fd7b679d20fd8a6734df7c  VaaniOrbit-Chrome-1.1.zip

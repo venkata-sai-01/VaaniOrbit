@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
-with ZipFile('VaaniOrbit-Chrome-1.0.zip') as archive, sync_playwright() as pw:
+with ZipFile('VaaniOrbit-Chrome-1.1.zip') as archive, sync_playwright() as pw:
     assert archive.read('jobs.js').decode('utf-8').replace('\r\n','\n')==Path('jobs.js').read_text(encoding='utf-8')
     browser=pw.chromium.launch()
     page=browser.new_page()
@@ -47,7 +47,7 @@ from playwright.sync_api import expect
 if sys.platform=='linux':
  with TemporaryDirectory() as tmp,sync_playwright() as pw:
     folder=Path(tmp)/'extension'
-    with ZipFile('VaaniOrbit-Chrome-1.0.zip') as archive:archive.extractall(folder)
+    with ZipFile('VaaniOrbit-Chrome-1.1.zip') as archive:archive.extractall(folder)
     manifest=json.loads((folder/'manifest.json').read_text(encoding='utf8'))
     assert 'host_permissions' not in manifest
     for test in [False,True]:
@@ -79,10 +79,24 @@ if sys.platform=='linux':
             panel.evaluate('document.querySelector("#execute").click()')
         def check(text):expect(panel.locator('#feedback')).to_contain_text(text,timeout=9000)
         run('Read headings');check('Welcome')
+        run('శీర్షికలు చదువు');check('Welcome')
+        run('शीर्षक पढ़ो');check('Welcome')
+        panel.evaluate('document.querySelector("#watch").click()')
+        expect(panel.locator('#live')).to_contain_text('Welcome')
+        site.locator('h1').evaluate("e=>e.innerText='Updated'")
+        expect(panel.locator('#live')).to_contain_text('Updated')
+        panel.evaluate('document.querySelector("#stop").click()')
+        expect(panel.locator('#live')).to_have_text('')
+        site.locator('h1').evaluate("e=>e.innerText='Welcome'")
         run('Click next');panel.wait_for_timeout(250);panel.evaluate('document.querySelector("#stop").click()');panel.wait_for_timeout(1300)
         expect(site.locator('h1')).to_have_text('Welcome')
         run('Find complete using Next or View');check('2 clicks')
         expect(site.locator('h1')).to_have_text('Complete')
+        site.set_content('<main></main>')
+        run('click next')
+        site.evaluate('''setTimeout(()=>document.querySelector("main").innerHTML="<button onclick='this.remove()'>Next</button>",450)''')
+        check('Clicked next')
+        expect(site.locator('button')).to_have_count(0)
         site.set_content('<button>Next</button><button>Next</button>');run('click next');check('More than one')
         site.set_content('<form><button>Next</button></form>');run('click next');check('Form')
         panel.evaluate('document.querySelector("#name").value="Sample"')

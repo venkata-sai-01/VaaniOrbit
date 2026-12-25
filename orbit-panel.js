@@ -1,10 +1,6 @@
 function parseCommand(text){
  const key=text.trim().toLowerCase().replace(/[.।!?]+$/,'').replace(/\s+/g,' ');
- const aliases={
-  'కిందికి వెళ్ళు':'scroll down','కిందికి వెళ్లు':'scroll down','పైకి వెళ్ళు':'scroll up','శీర్షికలు చదువు':'read headings','ఆపు':'stop',
-  'नीचे जाओ':'scroll down','ऊपर जाओ':'scroll up','शीर्षक पढ़ो':'read headings','रुको':'stop'
- };
- const cmd=Object.hasOwn(aliases,key)?aliases[key]:key;
+ const cmd=infer(text)||key;
  if(['stop','read headings','list controls','scroll up','scroll down'].includes(cmd))return {cmd};
  if(/^highlight .{1,80}$/.test(cmd))return {cmd,label:cmd.slice(10)};
  const match=cmd.match(/^(?:click |find (.{1,50}?) using )(.+)$/);
@@ -52,7 +48,14 @@ async function operate(action,url){
   for(let i=0;i<6;i++){
    if(!safe())return 'Stopped.';
    if(reached())return 'Found text after '+i+' clicks.';
-   const list=matches();
+   let list=matches();
+   // Retry observation only. Never replay a click after an uncertain outcome.
+   for(let retry=0;!list.length&&retry<12&&safe();retry++){
+    await pause(150);
+    list=matches();
+   }
+   if(!safe())return 'Stopped.';
+   if(reached())return 'Found text after '+i+' clicks.';
    if(list.length!==1)return list.length?'More than one target. Choose manually.':'No matching control.';
    const e=list[0],name=label(e);
    mark(e);
@@ -76,6 +79,7 @@ let generation=0, ready, running, speech, active;
 const tell=s=>el('feedback').textContent=s;
 const inject=(target,func,...args)=>chrome.scripting.executeScript({target,func,args});
 function stop(){
+ endWatch();
  generation++;
  if(speech){speech.abort();speech=null}
  if(running)inject(running,operate,null,null).catch(()=>{});
@@ -86,6 +90,7 @@ function stop(){
  tell('Stopped. Completed actions remain in place.');
 }
 function changed(){
+ resetTrial();
  stop();
  for(const id of ['name','phone','email','role','skills','draft','command'])el(id).value='';
  el('report').textContent='';
@@ -141,10 +146,15 @@ el('talk').onclick=()=>{
  try{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   speech=new SR();
+  speech.maxAlternatives=4;
   speech.lang=el('lang').value;
   speech.onresult=e=>{
    if(g!==generation)return;
-   el('command').value=e.results[0][0].transcript;
+   const choices=Array.from(e.results[0],x=>x.transcript);
+   const first=choices[0];
+   // Alternate transcripts may only suggest a read or scroll command.
+   const candidate=choices.find(t=>['scroll down','scroll up','read headings','list controls'].includes(infer(t)));
+   el('command').value=infer(first)||/^(click|highlight|find) /i.test(first)?first:(candidate||first);
    preview();
   };
   speech.onerror=()=>{if(g===generation)tell('Check microphone access and connectivity, or type instead.')};

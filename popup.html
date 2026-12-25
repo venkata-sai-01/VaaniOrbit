@@ -12,6 +12,8 @@
 </section>
 <p id="feedback" role="status">Ready for a command.</p>
 <section id="proposal" hidden><p id="plan"></p><button id="execute">Run on this tab</button></section>
+<section><button id="watch">Watch page</button><small>Updates headings, buttons and notices locally until stopped or a command starts.</small><output id="live"></output></section>
+<details><summary>Test my voice</summary><p id="score" role="status"></p><button id="trial">Test one phrase</button><small>Five prompts per language. No page actions. Chrome may process audio online.</small></details>
 <h3>Try a command</h3>
 <div id="examples"><button>Read headings</button><button>List controls</button><button>Scroll down</button><button>Scroll up</button><button>Click next</button></div>
 <p>For several steps, try “Find complete using Next or View”. Only use on trusted pages. A click can change the site.</p>
@@ -27,4 +29,4 @@
 <div id="status" role="status"></div>
 <small>Only use a trusted employer page. Filling fields shares entered contact details with that site, which may save them immediately. The extension never presses Submit. Changing tabs clears these inputs.</small>
 <button id="inspect">Review contact details</button><button id="fill" hidden>Fill selected empty fields</button>
-</details></main><script src="jobs.js"></script><script src="popup.js"></script><script src="orbit-panel.js"></script></html>
+</details></main><script src="jobs.js"></script><script src="popup.js"></script><script src="orbit-language.js"></script><script src="orbit-panel.js"></script><script src="orbit-watch.js"></script></html>
