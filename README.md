@@ -1,10 +1,16 @@
-# VaaniOrbit  ·  0.9.1
+# VaaniOrbit · Sessions
+
+[Download desktop session source](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Sessions.zip) · [Windows and Linux setup](SESSIONS.md) · [Builds and precompiled clients](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml)
+
+**Try the new desktop workflow.** Choose one app, dictate or type an instruction, review the mode and watch the session log. Practice demo uses simulated input. Guide and dry-run leave the app unchanged. Background can interact with the selected app. Uses the MIT-licensed Freefall runtime with a VaaniOrbit launcher. See [scope and attribution](SESSIONS.md).
+
+## Other editions
 
 [Chrome extension 1.2](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Chrome-1.2.zip) · [Installation and voice commands](CHROME.md)
 [Microphone training and evaluation](AUDIO.md) · [Privacy](PRIVACY.md)
 
 
-**[Download for your laptop](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
+**[Classic desktop 0.9.1](https://github.com/venkata-sai-01/VaaniOrbit/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip) · [Windows setup](LIVE.md) · [Watch actual desktop input](https://vaaniorbit.vercel.app/laptop.mp4)**
 
 [Full test runs and Windows installer artifacts](https://github.com/venkata-sai-01/VaaniOrbit/actions/workflows/android.yml) · [Checksums](SHA256SUMS.txt)
 
@@ -45,7 +51,7 @@ Pin a visible window, review up to six steps and watch the controller check the 
 
 [![VaaniOrbit Live after typing and clicking in a disposable Linux window](laptop-preview.jpg)](https://vaaniorbit.vercel.app/laptop.mp4)
 
-On Windows 11 x64, extract the entire desktop ZIP and open **Install-AI.cmd**. First setup uses WinGet if needed and downloads several GB. Reopen with **Start-Live.cmd**. Follow the [practice walkthrough](LIVE.md). Try **type hello then click practice then wait for complete**. For typed practice alone, install Python 3.12 with Tk and the launcher and use **Start-Live.cmd** directly.
+For Classic on Windows 11 x64, extract the entire Classic desktop ZIP and open **Install-AI.cmd**. First setup uses WinGet if needed and downloads several GB. Reopen with **Start-Live.cmd**. Follow the [practice walkthrough](LIVE.md). Try **type hello then click practice then wait for complete**. For typed practice alone, install Python 3.12 with Tk and the launcher and use **Start-Live.cmd** directly.
 
 [Desktop test evidence](https://github.com/venkata-sai-01/VaaniOrbit/actions/runs/51406701201) includes a real practice window in a virtual X11 desktop and generated-image OCR on Windows. Live currently targets Windows and Linux X11. The older studio remains available on macOS. Android and the Chrome extension remain at 0.5.
 
