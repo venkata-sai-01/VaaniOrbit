@@ -6,10 +6,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: python3 assemble.py
       - run: cp -r assembled/VaaniOrbit/{app,tests,settings.gradle,gradle.properties} .
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -18,7 +18,7 @@ jobs:
           if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
       - run: gradle :app:assembleDebug
@@ -28,7 +28,7 @@ jobs:
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           "$BUILD_TOOLS/aapt" dump badging "$APK" | grep "launchable-activity: name='in.voicepilot.mobile.Home'"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: VaaniOrbit-debug
           path: app/build/outputs/apk/debug/*.apk
@@ -41,8 +41,8 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python test_orbit.py
@@ -61,7 +61,7 @@ jobs:
       - run: python test_ui.py
       - run: python test_browser.py
       - run: python test_advanced.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Desktop-${{ matrix.os }}
           path: |
@@ -99,8 +99,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr xvfb xauth
@@ -109,19 +109,18 @@ jobs:
       - run: xvfb-run -a python test_live.py --isolated
       - run: xvfb-run -a python test_route.py --isolated
       - run: python test_stream.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: Laptop-practice
           path: laptop.gif
           if-no-files-found: warn
   local-vision:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[vision-test]')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow
@@ -134,7 +133,6 @@ jobs:
       - if: always()
         run: docker rm -f orbit-model || true
   native:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[native]')))
     strategy:
       fail-fast: false
       matrix:
@@ -142,11 +140,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - if: runner.os == 'Linux'
@@ -155,7 +153,7 @@ jobs:
       - run: python build_launcher.py
       - run: cargo test --release
       - run: cargo build --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Launcher-${{ matrix.os }}
           path: |
@@ -166,20 +164,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install playwright
       - run: python -m playwright install chromium
       - run: python test_web.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Browser-walkthrough
           path: walkthrough.webm
           if-no-files-found: error
   model-check:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[models]')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -187,8 +184,8 @@ jobs:
       matrix:
         component: [speech, text, vision]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - if: matrix.component == 'speech'
@@ -206,30 +203,28 @@ jobs:
       - if: always() && matrix.component != 'speech'
         run: docker rm -f orbit-local || true
   action-training:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[train]')))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       HF_HUB_DISABLE_XET: '1'
       HF_HUB_DOWNLOAD_TIMEOUT: '180'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -r tune.txt
       - run: python -u tune_action.py --steps 32
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: VaaniOrbit-Action-1-LoRA
           path: Action-1
           if-no-files-found: error
   windows-installer:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[full]') || contains(github.event.head_commit.message, '[setup]')))
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Compile and check embedded desktop ZIP
         run: |
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll /resource:VaaniOrbit-Desktop-0.9.1.zip,desktop.zip /out:VaaniOrbit-Setup.exe setup.cs
@@ -237,7 +232,7 @@ jobs:
           .\VaaniOrbit-Setup.exe --check
           if ($LASTEXITCODE) { exit 1 }
           Get-FileHash VaaniOrbit-Setup.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Windows-Setup
           path: VaaniOrbit-Setup.exe
