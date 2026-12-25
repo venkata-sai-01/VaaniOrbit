@@ -117,7 +117,13 @@ def main():
             print(name,'failed:',exc,flush=True)
             errors.append(name)
     if errors:raise SystemExit('Incomplete checks: '+', '.join(errors))
+    if args.only=='speech' and os.getenv('GITHUB_EVENT_NAME')=='push':
+        event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf8'))
+        if '[voice-data]' in (event.get('head_commit') or {}).get('message',''):
+            import train_audio
+            train_audio.main()
     print('Requested model checks passed.')
 
 
 if __name__=='__main__':main()
+
