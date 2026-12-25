@@ -236,3 +236,51 @@ jobs:
         with:
           name: Windows-Setup
           path: VaaniOrbit-Setup.exe
+  sessions:
+    name: Sessions (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify and unpack the supplied runtime and VaaniOrbit launcher
+        shell: python
+        run: |
+          import pathlib, hashlib, zipfile
+          source=pathlib.Path('VaaniOrbit-Sessions.zip')
+          digest=hashlib.sha256(source.read_bytes()).hexdigest()
+          assert digest+'  '+source.name in pathlib.Path('SHA256SUMS.txt').read_text().splitlines()
+          with zipfile.ZipFile(source) as archive:
+              for name in ['orbit_session.py','session_setup.py','test_sessions.py','Start-Sessions.cmd']:
+                  assert archive.read(name).decode().splitlines()==pathlib.Path(name).read_text(encoding='utf8').splitlines()
+              archive.extractall('session')
+      - name: Build native client and run isolated demo
+        working-directory: session
+        run: python session_setup.py
+      - name: Verify target restrictions and the Rust client against the Python service
+        working-directory: session
+        shell: python
+        run: |
+          import os, pathlib, subprocess, shutil, sys, zipfile
+          win=sys.platform=='win32'
+          exe=pathlib.Path('.session-env/Scripts/python.exe' if win else '.session-env/bin/python').absolute()
+          os.environ['FREEFALL_PYTHON']=str(exe)
+          subprocess.run([exe,'test_sessions.py'],check=True)
+          subprocess.run(['cargo','test','--release','--locked','--manifest-path','clients/Cargo.toml','-p','freefall-client-core','--test','brain_e2e'],check=True)
+          binary='freefall-windows.exe' if win else 'freefall-linux'
+          shutil.copyfile('../VaaniOrbit-Sessions.zip','../Sessions-ready.zip')
+          with zipfile.ZipFile('../Sessions-ready.zip','a',zipfile.ZIP_DEFLATED) as archive:
+              archive.write(binary)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Sessions-${{ matrix.os }}
+          path: Sessions-ready.zip
+          if-no-files-found: error
