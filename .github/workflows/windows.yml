@@ -23,7 +23,7 @@ jobs:
               assert hashlib.sha256((root/name).read_bytes()).hexdigest()==sha,name
           with zipfile.ZipFile('VaaniOrbit-Sessions.zip') as z:
               for name in ['windows_panel.py','live_coach.py','test_windows_session.py','vaaniqora.py','Vaaniqora.cmd','SESSIONS.md']:
-                  assert z.read(name)==(root/name).read_bytes(),name
+                  assert z.read(name).replace(b'\r\n',b'\n')==(root/name).read_bytes().replace(b'\r\n',b'\n'),name
               z.extractall('runtime')
       - name: Install the full voice and desktop runtime
         working-directory: runtime
