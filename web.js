@@ -48,44 +48,31 @@ addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
 addEventListener('pagehide',stop);
 $('clear').onclick=()=>{
   stop();last='';$('log').replaceChildren();
-  for(const id of ['cmd','listing','skills','note','resume','at'])$(id).value='';
-  $('result').textContent='';$('minimum').value='4.5';tab('jobs');tell('Workspace cleared.')
+  for(const id of ['cmd','note','at'])$(id).value='';
+  tab('notes');tell('Workspace cleared.')
 };
 function record(label){
   const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString()+' · '+label;
   $('log').prepend(li);if($('log').children.length>30)$('log').lastChild.remove()
 }
-function sample(){
-  $('listing').value='Fictional listing · Junior developer in Bengaluru. BCA 2027 graduates welcome. Python and SQL. Salary 5–6 LPA.';
-  $('skills').value='Python, SQL, Rust';$('minimum').value='4.5';$('result').textContent='';tab('jobs')
-}
-$('sample').onclick=()=>{cancel();sample();tell('Example loaded. Review the fictional listing and skills.')};
-for(const id of ['listing','skills','minimum','cmd'])$(id).oninput=()=>{
-  cancel();if(id!=='cmd')$('result').textContent='';tell('Preview your changes to continue.')
-};
-$('resume').onchange=async()=>{
-  const file=$('resume').files[0];if(!file)return;
-  cancel();$('skills').value='';$('result').textContent='';
-  if(file.size>500000||!file.name.toLowerCase().endsWith('.txt'))return tell('Choose a TXT file under 500 KB.');
-  const text=await file.text();if(!text.trim())return tell('The text file is empty.');if(file!==$('resume').files[0])return;
-  $('skills').value=reviewJob(text||' ','Python, SQL, Java, JavaScript, React, Git, HTML, CSS, C++, AWS, MySQL, Excel, Rust, Django, Flask, Kotlin',0).matched.join(', ');
-  tell('Verify the extracted keywords before drafting.')
-};
+$('cmd').oninput=()=>{cancel();tell('Preview your changes to continue.')};
+$('note').oninput=()=>{if(running||steps.length){cancel();tell('Manual edit detected. Plan cancelled.')}};
 function parse(raw){
   if(!raw.trim()||raw.length>400)throw Error('Enter a shorter task or pick an example.');
   const parts=raw.trim().split(/\s+(?:then|తర్వాత|फिर)\s+/i);
   if(parts.length>5)throw Error('Use up to five steps.');
   return parts.map(s=>{
     const key=s.trim().toLowerCase();
-    if(/^(compare( this)? job|check job|compare|ఉద్యోగం పోల్చు|नौकरी की तुलना करो)$/.test(key))return ['Compare listing'];
-    if(/^(draft application|draft|prepare my application|దరఖాస్తు తయారు చేయి|आवेदन तैयार करो)$/.test(key))return ['Draft application'];
+    if(/^(make checklist|checklist|చెక్ లిస్ట్|सूची बनाओ)$/.test(key))return ['Make checklist'];
+    if(/^(sort lines|क्रम में लगाओ|వరుసగా అమర్చు)$/.test(key))return ['Sort lines'];
+    if(/^(show screen|show document|show history)$/.test(key))return ['Show panel',key.slice(5)];
     if(/^(read note|read aloud|చదువు|पढ़ो)$/.test(key))return ['Read document'];
     const note=s.match(/^(?:note|గమనిక|नोट)\s+(.+)/i);
     if(note)return ['Add note',note[1]];
     const find=s.match(/^(?:open (?:chrome|edge)[, ]*(?:and )?)?(?:search(?: for)?|find|వెతుకు|खोजो)\s+(.+)/i);
-    if(find)return ['Web search',find[1].replace(/[, ]+(?:compare|and prepare).*$/i,'')];
-    if(infer(key)==='read')return ['Read document'];
-    throw Error('Try “note Call tomorrow” or “compare this job”. Install desktop for app control.')
+    if(find)return ['Web search',find[1]];
+
+    throw Error('Try “note Call tomorrow” or “show history”. Install desktop for app control.')
   })
 }
 function draw(){
@@ -100,14 +87,12 @@ function preview(raw){
   try{
     steps=parse(raw);
     if(steps.some(([a])=>a==='Web search')&&steps.length>1)throw Error('Review searches one at a time.');
-    if(steps.some(([a])=>a.includes('listing')||a.includes('application')))tab('jobs');
     draw();$('title').textContent='Review your plan';selectMode(browserMode);
     if(innerWidth<=900)$('plan').scrollIntoView({block:'center'})
   }catch(e){cancel();tell(e.message)}
 }
 $('dock').onsubmit=e=>{e.preventDefault();preview($('cmd').value.trim())};
 all('[data-cmd]').forEach(b=>b.onclick=()=>preview(b.dataset.cmd));
-$('compare').onclick=()=>preview('Compare this job then draft application');
 function next(){
   if(!running||paused)return;
   const [action,arg]=steps[cursor];
@@ -118,24 +103,23 @@ function next(){
       tab('notes');$('note').value+=($('note').value?'\n':'')+arg
     }else if(action==='Read document'){
       tab('notes');if(!$('note').value)throw Error('Add a note before reading.');speak($('note').value)
-    }else{
-      tab('jobs');
-      if(!$('minimum').value||!$('minimum').checkValidity())throw Error('Check your salary threshold.');
-      const info=reviewJob($('listing').value,$('skills').value,$('minimum').value);
-      $('result').textContent=info.summary;
-      if(action==='Draft application'){
-        if(!info.candidate)throw Error('Review the listing. No new draft was created.');
-        if($('note').value.trim())throw Error('Save and clear your current document before drafting.');
-        $('note').value=prepareDraft('','the advertised position',info.matched);tab('notes')
-      }
-    }
+    }else if(action==='Show panel'){
+      tab({document:'notes',history:'recent',screen:'screen'}[arg])
+    }else if(action==='Make checklist'||action==='Sort lines'){
+      const note=$('note');
+      if(!note.value.trim())throw Error('Write a note first.');
+      const lines=note.value.split('\n');
+      const result=action==='Sort lines'?lines.sort((a,b)=>a.localeCompare(b)):
+        lines.map(line=>!line.trim()||/^- \[[ xX]\]/.test(line)?line:'- [ ] '+line);
+      tab('notes');note.value=result.join('\n')
+    }else throw Error('Unsupported action');
     cursor++;draw();record(action);notifyPeer(cursor===steps.length?"Completed":"In progress");level=1;
     if(cursor<steps.length){
       tell('Step '+cursor+' of '+steps.length+' complete.');timer=setTimeout(next,2300)
     }else{
       last=$('cmd').value;running=false;$('pause').disabled=true;$('run').disabled=true;
       $('title').textContent='Ready for review';
-      const msg=action==='Draft application'?'Draft prepared. Nothing has been submitted.':action==='Web search'?'Search requested. Check the new tab.':'Plan completed.';
+      const msg=action==='Web search'?'Search requested. Check the new tab.':'Plan completed.';
       tell(msg);if($('feedback').checked&&action!=='Read document')speak(msg)
     }
   }catch(e){cancel();tell(e.message)}
@@ -187,6 +171,8 @@ $('stream').onclick=e=>{
 function transcript(text){
   let line=text.trim().replace(/[.।!?]$/,'');
   if(/^(stop|cancel|ఆపు|ఆపండి|రద్దు|रुको|रुकिए|रोकें|बंद करो)$/i.test(line))return stop();
+  if(running&&/^(pause|రాయడం ఆపు|रुको ज़रा)$/i.test(line)){if(!paused)$('pause').click();return}
+  if(paused&&/^(resume|continue|కొనసాగించు|जारी रखो)$/i.test(line)){$('pause').click();return}
   const wake=$('wake').value.trim().toLowerCase();
   if(wake&&!line.toLowerCase().startsWith(wake+' ')&&!line.toLowerCase().startsWith(wake+','))return;
   if(wake)line=line.slice(wake.length).replace(/^[ ,]+/,'');

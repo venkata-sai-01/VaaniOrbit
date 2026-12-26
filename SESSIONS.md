@@ -12,6 +12,8 @@ The bundle keeps its internal filename. Look for **Vaaniqora** in the panel. Pic
 
 # Vaaniqora · Full desktop preview
 
+Use option 5 for an ordered list of up to five instructions. Enter one task per line and finish with a blank line. Check the list and choose preview first. Option 1 offers en, te, hi and automatic language selection. Recognition varies by device.
+
 1. Download and extract the [source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip). Use Python 3.12 and a fresh directory. Install and start Ollama, then run `ollama pull qwen2.5vl:3b`. Downloads require internet and several GB.
 2. Windows 11 users can run **Vaaniqora.cmd**. On macOS with Python 3.12 run `python3.12 session_setup.py --full` once and `.session-env/bin/python vaaniqora.py` to launch. Allow screen capture, microphone and accessibility only as needed.
 3. Run option 4 for diagnostics. For speech, use option 3 once to download Whisper small, reopen and choose 1. Choose 2 for text. Type **preview** first. Ask where to find the File menu in a blank document.

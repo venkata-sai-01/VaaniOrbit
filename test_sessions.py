@@ -29,4 +29,13 @@ class Sessions(unittest.TestCase):
             self.assertNotIn('--yes-live',args)
             self.assertNotIn('--no-confirm',args)
         with self.assertRaises(ValueError):command('text','',True,'config','tmp')
+    def test_queue_and_languages(self):
+        from vaaniqora import command
+        args=command('text','Open editor\nType hello',False,'conf','tmp')
+        self.assertEqual(args[-2:],['--text=Open editor','--text=Type hello'])
+        self.assertIn('--dry-run',args)
+        for lang in ['auto','en','te','hi']:
+            self.assertEqual(command('voice','',False,'conf','tmp',lang)[-1],lang)
+        with self.assertRaises(ValueError):
+            command('text','a\n'*6,True,'conf','tmp')
 if __name__=='__main__':unittest.main()

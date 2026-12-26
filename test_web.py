@@ -1,4 +1,4 @@
-"""Record a real Chromium session with a fictional job listing."""
+"""Record a real Chromium session with a general desktop task."""
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import shutil
@@ -16,20 +16,20 @@ with sync_playwright() as p:
         page.wait_for_timeout(ms)
         page.click(selector)
     page.wait_for_timeout(1600)
-    show('#sample')
+    assert 'Job match' not in page.inner_text('body')
     page.wait_for_timeout(1700)
-    page.locator('#cmd').press_sequentially('Compare this job then draft application',delay=75)
+    page.locator('#cmd').press_sequentially('Note Design review then make checklist',delay=75)
     show('#preview')
     page.wait_for_timeout(1600)
     show('#run')
-    assert page.input_value('#note')=='' and not page.inner_text('#result')
+    assert page.input_value('#note')==''
     show('#run')
     show('#pause',550)
-    expect(page.locator('#result')).to_contain_text('Potential match')
+    assert page.input_value('#note')=='Design review'
     page.wait_for_timeout(2000)
     show('#pause')
-    expect(page.locator('#note')).to_have_value(__import__('re').compile('.*Python, SQL.*',__import__('re').S))
-    assert 'Rust' not in page.input_value('#note')
+    expect(page.locator('#note')).to_have_value('- [ ] Design review')
+    assert not page.locator('[data-tab=jobs]').count()
     page.wait_for_timeout(3000)
     show('[data-tab=recent]')
     assert page.locator('#log li').count()==2
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     expect(page.locator('#steps')).to_contain_text('नमस्ते')
     page.click('#clear')
     assert page.input_value('#note')==''
-    print('Recording, job match, pause, history, narrow layout, stop and language checks passed')
+    print('Recording, checklist, pause, history, narrow layout, stop and language checks passed')
     browser.close()
 
 # Two separate tabs exercise a real WebRTC channel with no remote execution.
