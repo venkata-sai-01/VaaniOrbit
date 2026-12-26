@@ -1,4 +1,4 @@
-name: VaaniOrbit builds
+name: Vaaniqora builds
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -284,3 +284,19 @@ jobs:
           name: Sessions-${{ matrix.os }}
           path: Sessions-ready.zip
           if-no-files-found: error
+
+  mac-panel:
+    name: Swift menu bar panel
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the Mac panel from the distributed archive
+        run: |
+          unzip -q VaaniOrbit-Sessions.zip -d session
+          cd session
+          FREEFALL_SIGNING=adhoc sh app/scripts/bundle.sh
+          test -x app/build/Freefall.app/Contents/MacOS/Freefall
+          codesign --verify --deep --strict app/build/Freefall.app
