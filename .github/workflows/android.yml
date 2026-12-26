@@ -322,3 +322,26 @@ jobs:
           name: Vaaniqora-keyword-model
           path: keyword-model
           if-no-files-found: error
+
+  engine-contract:
+    name: Voice, streaming, approval and recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify runtime and install isolated test dependencies
+        run: |
+          grep '  VaaniOrbit-Sessions.zip$' SHA256SUMS.txt | sha256sum -c -
+          python -m zipfile -e VaaniOrbit-Sessions.zip runtime
+          cd runtime
+          python -m pip install . pytest
+      - name: Exercise bundled engine with simulated screens and inputs
+        working-directory: runtime
+        run: |
+          python -m pytest -ra tests/test_voice_partial_cancel.py tests/test_stream_stop.py tests/test_safety_timeout_never_yes.py tests/test_frame_hold_recovery.py tests/test_takeover_recovery.py tests/test_background_recovery.py
+
