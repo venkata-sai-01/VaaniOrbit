@@ -24,15 +24,18 @@ class TestPilot(unittest.TestCase):
     def test_requests(self):
         with vp.server() as srv, patch("subprocess.Popen") as launch, patch("webbrowser.open_new_tab",return_value=True) as browse:
             threading.Thread(target=srv.serve_forever, daemon=True).start()
+
             def send(action, value="", origin=None):
                 conn = http.client.HTTPConnection(srv.authority, timeout=4)
                 conn.request("POST", "/run", json.dumps(dict(action=action,value=value)),
                              {"Content-Type":"application/json","X-VaaniOrbit":"reviewed",
                               "Origin":origin or "http://"+srv.authority})
-                status = conn.getresponse().status
-                conn.close()
-                return status
-            self.assertEqual(send("files",origin="https://example.org"),403)
+                with conn.getresponse() as response:
+                    response.read()
+                    conn.close()
+                    return response.status
+            for _ in range(10):
+                self.assertEqual(send("files",origin="https://example.org"),403)
             self.assertEqual(send("open anything"),400)
             self.assertEqual(send("editor","hello"),400)
             self.assertEqual(send("search","x"*241),400)
@@ -46,3 +49,4 @@ class TestPilot(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

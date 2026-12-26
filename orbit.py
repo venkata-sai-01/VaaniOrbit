@@ -75,6 +75,16 @@ class Handler(BaseHTTPRequestHandler):
                 self.headers.get("Origin") != "http://" + host or
                 self.headers.get("Content-Type") != "application/json" or
                 self.headers.get("X-VaaniOrbit") != "reviewed"):
+            # Windows can reset the socket on close if the small POST body
+            # is still unread. Discard it without interpreting untrusted JSON.
+            self.close_connection = True
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if 0 < length <= 4096:
+                    self.connection.settimeout(0.5)
+                    self.rfile.read(length)
+            except (ValueError, OSError):
+                pass
             return self.send_data(403, "Request declined")
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -112,3 +122,4 @@ if __name__ == "__main__":
             http.serve_forever()
         except KeyboardInterrupt:
             pass
+
