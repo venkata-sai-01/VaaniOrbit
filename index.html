@@ -30,18 +30,6 @@ header{position:sticky;top:0;z-index:5;background:#eff2ee;padding:10px 0}#stop{b
 <div class="stage" id="stage" hidden><video autoplay muted playsinline id="screen"></video><svg id="marker" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path id="arrow" stroke="#ffcb43" stroke-width="7" fill="none"/></svg><div id="pin" hidden></div></div>
 <output id="advice" aria-live="polite"></output><button id="accept" class="lime" hidden>Review suggested plan</button>
 </aside>
-<aside class="tools" id="career">
-<div class="row"><h2>Job review</h2><span class="tag">BCA · 2027</span></div>
-<p>Search for a role, paste the listing and compare it with your skills. The text checks are clues. Read the original criteria before applying.</p>
-<div class="row"><label>Search terms<input id="query" value="BCA 2027 fresher jobs in Bengaluru"></label><label>Minimum LPA<input id="salary" type="number" min="0" step="0.1" value="4.5"></label></div>
-<nav><button id="jobSearch">Preview web search</button><button id="sample">Load fictional listing</button></nav>
-<div id="extras" hidden><label>Extract skills locally <input type="file" id="cv" accept=".txt,.docx,.pdf"></label><nav><button id="graph">Check Bengaluru criteria</button></nav><output id="progress"></output></div>
-<label>Job description<textarea id="listing" rows="3" maxlength="40000" placeholder="Paste job details here"></textarea></label>
-<div class="row"><label>Verified skills from your résumé<input id="skills" placeholder="Python, SQL"></label><label>Role<input id="jobTitle" placeholder="Junior developer"></label></div>
-<nav><button class="dark" id="compare">Compare and draft</button><button id="resetJob">Clear</button></nav>
-<output id="match"></output><textarea id="draft" aria-label="Editable application draft" rows="6" hidden></textarea>
-<small>Drafts stay in this tab. To work on a real application page, install the separate browser helper from the repository.</small>
-</aside>
 <aside style="margin-bottom:18px"><div class="row"><h2>Desktop control</h2><span id="driver" class="tag">Off</span></div>
 <p id="controlInfo">Start with <code>python orbit.py --control</code> after installing the optional tools. Use a private test desktop.</p>
 <small id="guide">Screen reading uses the primary display, separate from the video preview. Point, click, scroll and typing wait three seconds for you to focus the target. Move your mouse to a primary-screen corner to interrupt input. Never use with sensitive content.</small>
@@ -49,7 +37,7 @@ header{position:sticky;top:0;z-index:5;background:#eff2ee;padding:10px 0}#stop{b
 <aside class="tools"><details><summary>Local activity history</summary><p id="historyInfo">Disabled. Start with --history to save up to 100 timestamps and action categories locally.</p><button id="erase" hidden>Clear activity</button><pre id="past"></pre></details><br><div class="tag">Session activity</div><ol id="session"></ol></aside>
 <div class="foot">Speech may use your browser’s online provider. Search sends your query to Google. Stop ends capture and clears pending steps. Already launched actions cannot be undone.</div>
 </main>
-<script src="jobs.js"></script><script src="model.js"></script>
+<script src="model.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), bridge=document.documentElement.dataset.bridge==='on';
@@ -117,10 +105,6 @@ function clearPlan(){halt();generation++;steps=[];index=0;busy=false;draw()}
 function preview(){
  clearPlan();
  const raw=$('command').value.trim();
- const salary=raw.match(/^(?:only consider jobs )?(?:above|at least|minimum)\s*₹?([0-9]+(?:\.[0-9]+)?)\s*lpa$/i);
- if(salary){$('salary').value=salary[1];if($('listing').value)$('compare').click();status('Updated minimum LPA to '+salary[1]);return}
- const job=raw.match(/^(?:open chrome,?\s*)?(?:search for|find) (.+?jobs?[^]*?)(?: and prepare my application)?[.]?$/i);
- if(job){$('query').value=job[1];$('jobSearch').click();return}
  if(/^ask ai /i.test(raw)){$('goal').value=raw.slice(7);$('ask').click();return}
 try{steps=parse($('command').value);draw();status('Review the next action before running it.')}
  catch(e){status(e.message)}
@@ -195,7 +179,8 @@ $('cancel').onclick=()=>{abortMic();clearPlan();status('Plan cancelled.')};
 $('stop').onclick=()=>{screenRequest++;$('observation').textContent='';stopScreen();abortMic();clearPlan();window.speechSynthesis?.cancel();status('Stopped. Pending steps cleared.')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('stop').click()});
 window.addEventListener('pagehide',()=>$('stop').click());
-for(const example of ['Note Buy coffee then read note','Find BCA 2027 jobs in Bengaluru','Ask AI Open files then calculator','Search Tirupati weather',...(bridge?['Open calculator','Open editor','Open files','Show my folders',...(control?['Read screen','Point Next']:[])]:[]),'Preview screen','గమనిక నమస్కారం','नोट नमस्ते']){
+for(const example of ['Note Buy coffee then read note','Note Meeting at noon','Ask AI Open files then calculator','Search Tirupati weather',...(bridge?['Open calculator','Open editor','Open files','Show my folders',...(control?['Read screen','Point Next']:[])]:[]),'Preview screen','గమనిక నమస్కారం','नोट नमस्ते']){
  const b=document.createElement('button');b.textContent=example;b.onclick=()=>{abortMic();$('command').value=example;preview()};$('examples').append(b)
 }
 </script><script src="studio.js"></script><script src="extra.js"></script></html>
+

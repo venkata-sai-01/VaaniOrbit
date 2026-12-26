@@ -72,19 +72,3 @@ $('goal').oninput=stopAnalysis;
 $('ask').onclick=()=>{stopAnalysis();analyze(false)};
 $('frame').onclick=()=>{stopAnalysis();analyze(true)};
 $('watch').onclick=()=>{const old=watching;stopAnalysis();if(old)return;watching=true;$('watch').textContent='Pause analysis';analyze(true)};
-$('jobSearch').onclick=()=>{
- clearPlan();const value=$('query').value.trim();
- if(!value||value.length>240){status('Use 1–240 characters for search.');return}
- steps=[{action:'search',value}];draw();status('Review this Google search. Return with a listing to compare.');$('steps').scrollIntoView({block:'center'})
-};
-function clearDraft(){$('match').textContent='';$('draft').value='';$('draft').hidden=true}
-for(const id of ['listing','salary','skills','jobTitle'])$(id).addEventListener('input',clearDraft);
-$('sample').onclick=()=>{clearDraft();$('listing').value='Fictional example • Junior developer in Bengaluru. BCA 2027 graduates welcome. Python and SQL. Salary 5–6 LPA.'};
-$('compare').onclick=()=>{
- clearDraft();try{
- const result=reviewJob($('listing').value,$('skills').value,$('salary').value);
- $('match').textContent=result.summary;
- $('draft').hidden=false;$('draft').value=prepareDraft('',$('jobTitle').value,result.matched);
- }catch(e){$('match').textContent=e.message}
-};
-$('resetJob').onclick=()=>{for(const id of ['listing','skills','jobTitle'])$(id).value='';clearDraft()};

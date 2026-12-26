@@ -1,7 +1,7 @@
 'use strict';
 if(document.documentElement.dataset.advanced==='on'){
-  $('audioPanel').hidden=$('extras').hidden=false;
-  let micStream,recorder,clock,sound,socket,peers=[],epoch=0,docEpoch=0;
+  $('audioPanel').hidden=false;
+  let micStream,recorder,clock,sound,peers=[],epoch=0;
   const headers={'X-VaaniOrbit':'reviewed'};
   async function send(path,body,json=false){
     const r=await fetch(path,{method:'POST',headers:json?{...headers,'Content-Type':'application/json'}:headers,body});
@@ -52,39 +52,6 @@ if(document.documentElement.dataset.advanced==='on'){
       sound=new Audio(URL.createObjectURL(wav));sound.onended=silence;await sound.play()
     }catch(e){if(current===epoch)status(e.message)}
   };
-  function resetMatch(){
-    socket?.close();socket=null;$('progress').textContent=''
-  }
-  for(const id of ['skills','listing','salary'])$(id).addEventListener('input',resetMatch);
-  $('cv').onchange=async()=>{
-    const file=$('cv').files[0],ticket=++docEpoch;
-    resetMatch();
-    if(!file)return;
-    $('skills').value='';
-    try{
-      if(file.size>5000000)throw Error('Choose a file under 5 MB.');
-      const suffix=file.name.split('.').pop().toLowerCase();
-      if(!['pdf','docx','txt'].includes(suffix))throw Error('Use PDF, DOCX or TXT.');
-      const data=await (await send('/resume/'+suffix,file)).json();
-      if(ticket!==docEpoch)return;
-      $('skills').value=data.skills.join(', ');
-      $('progress').textContent='Check the extracted skills before drafting.'
-    }catch(e){if(ticket===docEpoch)$('progress').textContent=e.message}
-  };
-  $('graph').onclick=()=>{
-    resetMatch();
-    const ws=socket=new WebSocket('ws://'+location.host+'/events');
-    ws.onopen=()=>{if(ws===socket)ws.send(JSON.stringify({type:'compare',skills:$('skills').value,
-      listing:$('listing').value,minimum:$('salary').value}))};
-    ws.onmessage=e=>{
-      if(ws!==socket)return;
-      const data=JSON.parse(e.data);
-      $('progress').textContent=data.text||[data.reasons.join(' · ')||'Potential match. Verify eligibility.',
-        'Matched skills • '+(data.matched.join(', ')||'none')].join('\n');
-      if(data.type!=='progress')ws.close()
-    };
-    ws.onerror=()=>{if(ws===socket)$('progress').textContent='Connection failed. Retry the check.'}
-  };
   window.endMirror=()=>{
     peers.forEach(p=>p.close());peers=[];
     $('monitor').srcObject=null;$('monitor').hidden=true;$('mirror').textContent='WebRTC monitor'
@@ -112,7 +79,7 @@ if(document.documentElement.dataset.advanced==='on'){
       if(peers.includes(a))$('mirror').textContent='End monitor'
     }catch{window.endMirror();status('Local WebRTC unavailable.')}
   };
-  $('resetJob').addEventListener('click',()=>{docEpoch++;$('cv').value='';resetMatch()});
-  $('stop').addEventListener('click',()=>{epoch++;docEpoch++;release();silence();resetMatch()});
+  $('stop').addEventListener('click',()=>{epoch++;release();silence()});
   for(const id of ['command','speak'])$(id).addEventListener(id==='command'?'input':'click',()=>{epoch++;release();silence()})
 }
+

@@ -187,6 +187,7 @@ if __name__=='__main__':
     arg.add_argument('resume')
     arg.add_argument('--minimum',type=float,default=4.5)
     arg.add_argument('--location',default='Bengaluru')
-    arg.add_argument('--query',default='BCA 2027 fresher jobs in Bengaluru')
+    arg.add_argument('--query',required=True)
     args=arg.parse_args()
     launch(args.query,args.resume,args.minimum,args.location)
+

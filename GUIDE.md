@@ -12,7 +12,6 @@ Use START-HERE.txt to start the desktop server. The basic Python runtime needs n
 | Spoken instructions | Browser speech recognition and microphone permission | Select a language, press Speak and say “Go home” on Android or “Open calculator” on desktop |
 | Screen advice | Ollama running locally with qwen2.5vl:3b | Share a test window and ask what color an object is |
 | Desktop OCR and input | Tesseract, requirements.txt and --control | Open a harmless test document, choose Type Hello and switch focus within three seconds |
-| Job preparation | A listing and skills you can substantiate | Load the fictional listing and compare at 4.5 and 6 LPA |
 | Browser helper | Chromium extension support and an HTTPS page | Inspect a test form with empty labels before enabling contact fill |
 | Local history | --history | Verify one timestamp and use Clear activity |
 
@@ -24,13 +23,7 @@ Use START-HERE.txt to start the desktop server. The basic Python runtime needs n
 4. Model responses must match a fixed structure. Only Calculator, Files, Editor, reading notes, OCR or preview may be proposed. A new model proposal requires explicit review. A marker may be wrong or out of date. Do not act on a suggested target without checking it.
 5. The optional input driver uses separate primary-display captures. It does not click the shared video's coordinates. It rejects duplicate labels and checks label position twice before clicking. Avoid sensitive windows and never rely on a focus countdown to protect private input.
 6. Stop cancels pending app work and ignores late model answers. An in-flight server inference, external process or completed keystroke may continue. Escape works while the page is focused. Voice interruption depends on microphone and recognition availability. Use the mouse fail-safe or terminate the launcher when needed.
-7. When enabled, local history writes categories and UTC timestamps only to ~/.vaaniorbit/activity.sqlite3. Clearing history removes its rows. It does not erase browser history or system logs. Job drafts and suggestions live in the current page. Reload to discard them.
-
-## Job helper boundaries
-
-The comparator looks for BCA, 2027, location, skills and the first recognizable LPA range. The lower end is compared against a minimum. A mention does not prove eligibility. Multiple salary bands, stipends, experience constraints, negative wording, degree restrictions and dates can be misread. Verify all of these on the employer site.
-
-The extension reads up to 40,000 characters of visible top-level text. Its contact helper only handles matching empty text, email and telephone inputs. It checks the active tab and document again after review. Cross-origin frames, unusual labels and custom forms may need manual entry. It never uses the desktop controller to work around those limitations.
+7. When enabled, local history writes categories and UTC timestamps only to ~/.vaaniorbit/activity.sqlite3. Clearing history removes its rows. It does not erase browser history or system logs.
 
 ## Troubleshooting
 
@@ -48,12 +41,6 @@ python -m pip install -r advanced.txt
 python -m playwright install chromium
 python gateway.py
 ```
-
-Select **Load fictional listing**, enter Python and SQL, then select **Check Bengaluru criteria**. FastAPI accepts local requests and a WebSocket reports the LangGraph result. Change the salary threshold to 6 to see why a 5–6 LPA range needs review. You can load a local TXT, DOCX or text PDF up to 5 MB. The reader checks the first ten PDF pages and extracts a fixed vocabulary. Review detected skills before drafting. Scans and tables may be incomplete.
-
-### Assisted application in a separate Chrome window
-
-Run `python career.py "path/to/resume.pdf"` in the activated environment. The default search is BCA 2027 fresher jobs in Bengaluru. Use `--minimum 6` for a higher LPA floor. The assistant starts a fresh Chrome or Chromium window. Pick a real listing in that window, return to the terminal and press Enter to select its tab. After checking the criteria, choose a visible Apply link or the current page. Only type FILL if the destination and values are correct. A website may save fields immediately. Finish the application yourself. CHECK reads the current page for receipt or failure phrases. A receipt phrase alone cannot establish employer acceptance. Verify the submission in the employer portal. This terminal flow is separate from the voice search.
 
 ### Optional providers
 
@@ -83,10 +70,10 @@ Choose Screen activity and approve a share. Android MediaProjection samples brig
 
 ## Web studio 0.6
 
-Open [VaaniOrbit](https://vaaniorbit.vercel.app) on your phone or computer. Select **Demo video** for the recorded 23-second example. For a hands-on test, choose **Try an example**, **Compare & draft**, then **Run plan**. Press **Pause** between steps, inspect the results and resume. The document can be edited, read aloud and downloaded as TXT. Clear removes work from the current tab.
+Open [Vaaniqora](https://vaaniqora.vercel.app) and try “note Design review”. Review and run the plan, then turn the note into a checklist.
 
 - Press the microphone and try “note Practice Python”, “గమనిక రేపు చదవాలి” or “नोट कल पढ़ना” with the matching language. Speech recognition depends on browser support and can send audio to the browser provider. The optional wake phrase filters recognized transcripts while listening. It does not listen in the background.
-- Search opens a Google query in a separate tab after review. The browser studio cannot read search results from other tabs. Paste the listing and import a TXT résumé, or use the separate desktop career tool for PDF and DOCX.
+- Review search terms before opening a separate tab. The studio cannot read results in other tabs.
 - History lists completed steps while the tab is open. A one-time reminder runs only in this tab and may be delayed by browser sleep. Stop cancels reminders. Only voice settings can be saved across reloads, with permission.
 - Screen preview requires browser support and explicit selection. It checks for pixel changes and allows manual markers. Use coach.py for model-based guidance. The website cannot operate OS settings, launch local apps or attach files to another site.
 
@@ -101,8 +88,8 @@ The phone can send a spoken or typed proposal. On the PC, choose **Review incomi
 - For office exports run `python -m pip install -r office.txt` then `python workbench.py outline.txt --office new-folder`. Use a UTF-8 title line followed by one paragraph per line. The tool creates a Word report, a workbook with a word-count chart and a presentation. It accepts up to 50 nonempty lines of 500 characters each. Slides use the first ten sections and up to 240 characters each. Existing folders are refused.
 - For local code suggestions run `python workbench.py example.py --review deepseek-r1:7b` or select qwen3:4b with Ollama. For a running local llama.cpp server at 127.0.0.1 port 8080 use `--review llama.cpp`. The tool sends the chosen file to that local server and prints suggestions. Inspect code yourself before changing or running it.
 - For screen coaching install mss and Pillow, then run `python coach.py` to list displays. Start Ollama with qwen2.5vl:3b and run `python coach.py --monitor 1 --count 5 --goal "Explain the next step"`. Type SHARE only after hiding private windows. Ctrl+C stops sampling. The tool skips unchanged samples and never sends pointer input. Keep the input controller on a single primary display.
-- The desktop career tool now asks for a separate UPLOAD confirmation if it finds one visible file field marked for a résumé. A site may immediately receive the file. After a manual submission, CHECK reads page text. SAVE stores just the hostname, UTC time and status message in ~/.vaaniorbit/receipts.sqlite3. Delete that database separately to erase those entries. Verify receipts on the employer site.
 
 ### Hosting
 
 The website is a static build. Run `node build-site.mjs` then `python -m http.server 8080 --bind 127.0.0.1 --directory public` and open http://127.0.0.1:8080. Vercel uses vercel.json. The production project was deployed from the web files directly. Future GitHub pushes require redeployment unless you connect Git integration. For Docker use `docker build -t vaaniorbit-web .` then `docker run --rm -p 127.0.0.1:8080:8080 vaaniorbit-web`. Native desktop, Android and AI providers run separately. The Docker recipe has not been runtime-tested.
+

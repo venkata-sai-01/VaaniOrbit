@@ -21,17 +21,16 @@ with socket.socket() as sock, sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto('http://'+app.state.authority)
-        page.set_input_files('#cv',{'name':'demo.txt','mimeType':'text/plain','buffer':b'Python SQL JavaScript'})
-        expect(page.locator('#skills')).to_have_value('Python, JavaScript, SQL')
-        page.fill('#listing','BCA 2027 Bengaluru. Python. 5 LPA.')
-        page.click('#graph')
-        expect(page.locator('#progress')).to_contain_text('Potential match',timeout=20000)
-        page.fill('#salary','6')
-        page.click('#graph')
-        expect(page.locator('#progress')).to_contain_text('Below pay threshold')
-        page.click('#resetJob')
-        assert not page.input_value('#cv') and not errors,errors
+        expect(page.locator('#localMic')).to_be_visible()
+        assert not page.locator('#career').count()
+        page.fill('#command','note Test workspace')
+        page.click('#plan')
+        page.click('#run')
+        expect(page.locator('#note')).to_have_value('Test workspace')
+        page.click('#stop')
+        assert not errors,errors
         browser.close()
     finally:
         server.should_exit=True
         thread.join(5)
+
