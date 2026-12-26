@@ -89,3 +89,13 @@ p,small,footer,.tabs button,#state{color:#b4b6c3}
 small{text-align:center;margin-bottom:0}
 @media(max-width:900px){.stage{margin-bottom:18px}main{min-height:0}}
 @media(max-width:480px){.stage,aside{padding:14px}.stage strong{font-size:16px}.stage .tag{font-size:11px}.controls button,.controls select{font-size:12px;padding:8px}.tabs button{padding:6px}}
+#timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px auto 0;max-width:370px;text-align:center}
+#timeline span{color:#abaeba;font-size:12px;border-top:2px solid #41424b;padding-top:5px}
+#timeline [aria-current]{border-color:#ff8747;color:#ffc49a;background:linear-gradient(#fa69211c,transparent)}
+#timeline .past{color:#aae5cb;border-color:#6dbaa1}
+#undo{color:#ffb481;font-size:12px;padding:6px}
+#laptopGuide li{padding:5px;overflow-wrap:anywhere}
+#orb{position:relative}
+#orb:before,#orb:after{content:"";position:absolute;inset:22% -14%;border:1px solid #ff9b6140;border-radius:50%;transform:rotate(-22deg);pointer-events:none}
+#orb:after{inset:13% -5%;transform:rotate(30deg);border-color:#ffba951c}
+.stage{background:radial-gradient(ellipse at 50% 62%,#392621,transparent 54%),#1d1e24}

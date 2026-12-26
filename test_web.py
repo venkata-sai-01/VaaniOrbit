@@ -49,6 +49,15 @@ with sync_playwright() as p:
     page.keyboard.press('Escape')
     page.wait_for_timeout(2550)
     assert page.input_value('#note')=='first'
+    page.click('#undo')
+    assert page.input_value('#note')==''
+    page.fill('#cmd','note Cancelled then note Stale')
+    page.click('#preview')
+    page.click('#run')
+    page.fill('#note','Manual change')
+    page.wait_for_timeout(2400)
+    assert page.input_value('#note')=='Manual change'
+    assert page.is_disabled('#undo')
     page.evaluate("transcript('గమనిక పరీక్ష')")
     expect(page.locator('#steps')).to_contain_text('పరీక్ష')
     page.evaluate("transcript('नोट नमस्ते')")

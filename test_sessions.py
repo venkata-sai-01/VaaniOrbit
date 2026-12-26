@@ -20,6 +20,31 @@ class Sessions(unittest.TestCase):
                        ('guide','notepad',''),('background','WindowsTerminal','go')]:
             with self.assertRaises(ValueError):arguments(*values)
 
+    def test_selection(self):
+        from vaaniqora import command
+        for model in ('ollama:vision','openai:vision','anthropic:vision','gemini:vision','openrouter:vendor/model'):
+            args=command('text','Show menu',False,'conf','tmp',planner=model,checker='structured:ollama:qwen3',turns='4')
+            self.assertIn(model,args)
+            self.assertIn('structured:ollama:qwen3',args)
+            self.assertIn('4',args)
+        for kw in [dict(turns='0'),dict(turns='21'),dict(planner='--live'),dict(checker='none')]:
+            with self.assertRaises(ValueError):command('text','Test',True,'conf','tmp',**kw)
+
+    def test_voice_recording(self):
+        import tempfile, wave
+        from pathlib import Path
+        from vaaniqora import command
+        with tempfile.TemporaryDirectory() as directory:
+            file=Path(directory)/"test.wav"
+            with wave.open(str(file),'wb') as f:
+                f.setparams((1,2,16000,0,'NONE','NONE'))
+                f.writeframes(bytes(32000))
+            args=command('voice','',False,'conf','tmp',recording=file)
+            self.assertIn('--dry-run',args)
+            self.assertIn('--voice-file='+str(file.resolve()),args)
+            self.assertNotIn('--voice',args)
+            with self.assertRaises(ValueError):command('voice','',True,'conf','tmp',recording=file)
+
     def test_full_desktop(self):
         from vaaniqora import command
         for live in (False,True):

@@ -48,3 +48,15 @@ Install Python 3.12 with venv and Tk, PortAudio, and an X11 session. Use the Ses
 The native client receives the task as a process argument. Avoid secrets. Real sessions send app images, accessible text and task data to local Ollama. Keep the panel and private content outside the target. Dictation captures a single utterance, without continuous voice streaming. Local model responses can be slow or wrong. The demo verifies integration only. Model accuracy and real-device behavior require separate testing.
 
 This independent VaaniOrbit launcher uses the supplied Freefall 0.3.1 MIT Python runtime, protocol and Rust client sources. Freefall contributors retain their copyright. See LICENSE inside the archive. The original internal executable and package names remain for compatibility. The upstream Swift UI, release automation and updater are not used by this launcher. The existing VaaniOrbit macOS launcher, Android and Chrome editions remain separate.
+
+## Model and voice controls
+
+On Windows or macOS, the full desktop launcher asks for three settings after you enter a task.
+
+1. Press Enter for `ollama:qwen2.5vl:3b` or enter your installed vision model as `ollama:model`. For cloud planning, supply a supported vision model with the prefix `openai:`, `anthropic:`, `gemini:` or `openrouter:`. Configure the provider key locally in your environment. Never type a key into the model prompt. Cloud use requires typing SHARE and can send screenshots, task text and prior actions even during preview. Check any custom service endpoints before starting.
+2. Press Enter for offline rules or use `structured:ollama:qwen3:4b` after running `ollama pull qwen3:4b`. Choose a model that reliably returns JSON. The planner and decision model can require additional RAM when loaded together.
+3. Set a turn limit from 1 to 20 per task. Defaults are 6 for preview and 10 for live input. A turn may include several actions.
+
+For repeatable speech checks, install Whisper with option 3 and use option 6 with your own mono PCM16 16 kHz WAV up to 60 seconds. This path always previews. Compare transcripts across languages using separate recordings. Use option 1 for the microphone. Partial voice decisions depend on the speech backend. The launcher runs a task or queue and exits. The Mac menu panel provides the persistent session UI.
+
+For the web workspace, Browser mode supports a limited command grammar. The progress strip shows the current phase. Check the resulting document yourself before exporting. Undo affects edits in the current tab only. It cannot reverse a search, spoken audio or native desktop input.

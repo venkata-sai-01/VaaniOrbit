@@ -1,7 +1,31 @@
 'use strict';
 const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s);
 let steps=[],cursor=0,timer,paused=false,running=false,rec=null,stream,tick,reminder,last='',level=0;
-let browserMode=false;
+let browserMode=false,checkpoint=null;
+function stage(n){
+  all('#timeline span').forEach((el,i)=>{
+    el.classList.toggle('past',i<n);
+    if(i===n)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')
+  })
+}
+function resetUndo(){checkpoint=null;$('undo').disabled=true}
+$('undo').onclick=()=>{
+  if(!checkpoint)return;
+  const {before,after}=checkpoint;
+  if($('note').value!==after){resetUndo();return tell('Your manual edits have been kept.')}
+  cancel();window.speechSynthesis?.cancel();$('note').value=before;resetUndo();tab('notes');
+  record('Restored document');notifyPeer('Document restored');tell('Document restored to before this plan.')
+};
+function writeNote(text){
+  const note=$('note');
+  if(text.length>note.maxLength)throw Error('Document full. Shorten the text and retry.');
+  const before=note.value;
+  if(checkpoint&&checkpoint.after!==before)throw Error('Document changed. Review the plan again.');
+  note.value=text;
+  if(note.value!==text){note.value=before;throw Error('Edit could not be verified. Previous text restored.')}
+  checkpoint={before:checkpoint?.before??before,after:text};$('undo').disabled=false
+}
+
 function selectMode(enabled){
   if(running)return;
   browserMode=enabled;
@@ -33,7 +57,7 @@ function endScreen(){
   $('stream').srcObject=null;$('mark').hidden=true;$('share').textContent='Choose a screen or window'
 }
 function cancel(){
-  tracking=false;
+  tracking=false;stage(-1);
   clearTimeout(timer);running=paused=false;steps=[];cursor=0;$('plan').hidden=true;
   $('pause').disabled=true;$('pause').textContent='Ⅱ Pause';$('run').disabled=false;
   $('title').textContent='Waiting for you'
@@ -47,7 +71,7 @@ $('halt').onclick=stop;
 addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
 addEventListener('pagehide',stop);
 $('clear').onclick=()=>{
-  stop();last='';$('log').replaceChildren();
+  stop();resetUndo();last='';$('log').replaceChildren();
   for(const id of ['cmd','note','at'])$(id).value='';
   tab('notes');tell('Workspace cleared.')
 };
@@ -56,7 +80,7 @@ function record(label){
   $('log').prepend(li);if($('log').children.length>30)$('log').lastChild.remove()
 }
 $('cmd').oninput=()=>{cancel();tell('Preview your changes to continue.')};
-$('note').oninput=()=>{if(running||steps.length){cancel();tell('Manual edit detected. Plan cancelled.')}};
+$('note').oninput=()=>{resetUndo();if(running||steps.length){cancel();tell('Manual edit detected. Plan cancelled.')}};
 function parse(raw){
   if(!raw.trim()||raw.length>400)throw Error('Enter a shorter task or pick an example.');
   const parts=raw.trim().split(/\s+(?:then|తర్వాత|फिर)\s+/i);
@@ -87,7 +111,7 @@ function preview(raw){
   try{
     steps=parse(raw);
     if(steps.some(([a])=>a==='Web search')&&steps.length>1)throw Error('Review searches one at a time.');
-    draw();$('title').textContent='Review your plan';selectMode(browserMode);
+    stage(1);draw();$('title').textContent='Review your plan';selectMode(browserMode);
     if(innerWidth<=900)$('plan').scrollIntoView({block:'center'})
   }catch(e){cancel();tell(e.message)}
 }
@@ -100,7 +124,7 @@ function next(){
     if(action==='Web search'){
       window.open('https://www.google.com/search?q='+encodeURIComponent(arg),'_blank','noopener,noreferrer')
     }else if(action==='Add note'){
-      tab('notes');$('note').value+=($('note').value?'\n':'')+arg
+      tab('notes');writeNote($('note').value+($('note').value?'\n':'')+arg)
     }else if(action==='Read document'){
       tab('notes');if(!$('note').value)throw Error('Add a note before reading.');speak($('note').value)
     }else if(action==='Show panel'){
@@ -111,13 +135,13 @@ function next(){
       const lines=note.value.split('\n');
       const result=action==='Sort lines'?lines.sort((a,b)=>a.localeCompare(b)):
         lines.map(line=>!line.trim()||/^- \[[ xX]\]/.test(line)?line:'- [ ] '+line);
-      tab('notes');note.value=result.join('\n')
+      tab('notes');writeNote(result.join('\n'))
     }else throw Error('Unsupported action');
     cursor++;draw();record(action);notifyPeer(cursor===steps.length?"Completed":"In progress");level=1;
     if(cursor<steps.length){
       tell('Step '+cursor+' of '+steps.length+' complete.');timer=setTimeout(next,2300)
     }else{
-      last=$('cmd').value;running=false;$('pause').disabled=true;$('run').disabled=true;
+      stage(3);last=$('cmd').value;running=false;$('pause').disabled=true;$('run').disabled=true;
       $('title').textContent='Ready for review';
       const msg=action==='Web search'?'Search requested. Check the new tab.':'Plan completed.';
       tell(msg);if($('feedback').checked&&action!=='Read document')speak(msg)
@@ -127,11 +151,12 @@ function next(){
 $('run').onclick=()=>{
   if(!steps.length||running)return;
   if(!browserMode){selectMode(true);return}
-  running=true;$('run').disabled=true;$('pause').disabled=false;$('title').textContent='Working on it…';next()
+  if(steps.some(([a])=>['Make checklist','Sort lines','Add note'].includes(a)))resetUndo();
+  stage(2);running=true;$('run').disabled=true;$('pause').disabled=false;$('title').textContent='Working on it…';next()
 };
 $('pause').onclick=()=>{
   if(!running)return;
-  paused=!paused;notifyPeer(paused?"Paused":"In progress");clearTimeout(timer);$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';
+  paused=!paused;stage(paused?1:2);notifyPeer(paused?"Paused":"In progress");clearTimeout(timer);$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';
   if(paused)tell('Paused before the next step.');else next()
 };
 $('repeat').onclick=()=>last?preview(last):tell('Run a plan first.');
@@ -188,12 +213,15 @@ $('mic').onclick=()=>{
     for(let i=e.resultIndex;i<e.results.length;i++){
       const part=e.results[i];const spoken=part[0].transcript.trim();
       if(/^(stop|cancel|ఆపు|ఆపండి|రద్దు|रुको|रुकिए|रोकें|बंद करो)[.!?।]?$/i.test(spoken)){stop();return}
-      if(part.isFinal)transcript(spoken);else tell(spoken)
+      if(part.isFinal)transcript(spoken);else if(!$('wake').value.trim()){
+        let hint='';try{hint=' · '+parse(spoken).map(([a])=>a).join(' → ')}catch{}
+        tell(spoken+hint)
+      }
     }
   };
   r.onerror=()=>{if(rec===r)tell('Check microphone permission or type instead.')};
   r.onend=()=>{if(rec===r){rec=null;$('mic').classList.remove('live');if($('state').textContent==='Listening…')tell('Microphone off.')}};
-  try{r.start();$('mic').classList.add('live');tell('Listening…')}catch{rec=null;tell('Microphone unavailable.')}
+  try{r.start();if(!running)stage(0);$('mic').classList.add('live');tell('Listening…')}catch{rec=null;tell('Microphone unavailable.')}
 };
 $('options').onclick=()=>$('settings').showModal();
 $('movie').onclick=()=>{$('demo').showModal();$('film').play().catch(()=>tell('Use the video controls to play the demo.'))};
@@ -295,7 +323,7 @@ $('disconnect').onclick=unpair;
 
 $('laptop').onclick=()=>{
   $('laptopGuide').showModal();
-  $('desktopMovie').play().catch(()=>tell('Press play to view the desktop recording.'))
+
 };
 $('laptopGuide').onclose=()=>$('desktopMovie').pause();
 

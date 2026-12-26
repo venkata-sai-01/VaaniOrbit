@@ -2,6 +2,8 @@
 
 # Vaaniqora
 
+[![Builds](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml/badge.svg)](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml) · [Open the 8K cover](Vaaniqora-8K.jpg)
+
 [**Try the browser workspace**](https://vaaniqora.vercel.app) · [**Download desktop source**](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) · [Setup](SESSIONS.md) · [Builds](https://github.com/venkata-sai-01/Vaaniqora/actions)
 
 Speak or type a task, review the steps and stop when you want to take over. Start with a blank document and ask **“Show me the File menu.”**
@@ -12,6 +14,12 @@ Speak or type a task, review the steps and stop when you want to take over. Star
 | macOS | [Build the Swift menu bar app](SESSIONS.md#native-mac-panel) | Freefall popover, voice, overlays, Dry-run, Background and Drive |
 | Windows 11 | Extract the ZIP and run `Vaaniqora.cmd` | Full desktop CLI with preview and explicit live approval |
 | Windows and Linux X11 | [Sessions](SESSIONS.md#vaaniqora-sessions--windows-and-linux-preview) | Floating panel with Dry-run, Background, Guide and a simulated demo |
+
+### From a request to a checked action
+
+The Windows and Mac launcher uses the bundled Freefall engine. Whisper transcribes speech and the planner receives screen context. The engine checks streamed commands and can ask for approval before execution. It can inspect the next frame and replan after an interruption. Use the [session guide](SESSIONS.md#model-and-voice-controls) to choose a planner, a decision model or an audio recording for a dry run.
+
+Try **Note Draft then note Review then make checklist** on the web. Check the plan and run it in Browser mode. **Undo plan** restores the document. Editing by hand cancels pending steps and discards the undo snapshot.
 
 **Testing.** The browser and desktop clients have separate checks. A passing build does not measure microphone accuracy, guarantee a correct model response or verify permissions on your hardware.
 

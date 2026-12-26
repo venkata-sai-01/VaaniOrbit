@@ -11,6 +11,7 @@
 <div class="row"><strong><img src="knot.svg" width="28" alt="">Vaaniqora</strong><span class="tag"><b></b><span id="title">Waiting for you</span></span></div>
 <form id="dock"><button type="button" id="mic" aria-label="Start voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v4"/></svg></button><input id="cmd" maxlength="400" aria-label="Command" placeholder="Ask Vaaniqora to do something" autocomplete="off"><button id="preview" aria-label="Preview command">↑</button></form>
 <div id="modes"><button aria-pressed="true" id="dry">Dry-run</button><button aria-pressed="false" id="browserMode">Browser</button><button id="drive">Drive ↗</button></div>
+<div id="timeline" aria-label="Session progress"><span>Listen</span><span>Review</span><span>Run</span><span>Check</span></div>
 <p id="state" role="status">Preview a task without taking action.</p>
 <div id="plan" hidden><ol id="steps"></ol><button id="run" class="primary">Run plan</button></div>
 <div id="orb"><img src="knot.svg" alt=""></div>
@@ -19,7 +20,7 @@
 <button hidden id="relay" class="primary">Send to PC</button><output id="remote"></output><button hidden id="inspect">Review incoming command</button><small>Voice may use your browser’s speech service. Browser preview · Drive requires the desktop app.</small>
 </section>
 <aside>
-<div class="row"><h2>Workspace</h2><button id="clear">Clear</button></div>
+<div class="row"><h2>Workspace</h2><div><button id="undo" disabled>Undo plan</button><button id="clear">Clear</button></div></div>
 <div class="tabs"><button class="active" data-tab="notes">Document</button><button data-tab="screen">Screen</button><button data-tab="recent">History</button></div>
 <section id="notes"><label for="note">Editable document</label><textarea id="note" rows="11" maxlength="40000" placeholder="Try “note Sketch a concept then make checklist”"></textarea>
 <div class="row"><button id="read">Read aloud</button><button class="primary" id="save">Save .txt</button></div><p>Use “make checklist”, “sort lines” or “read note”.</p></section>
@@ -40,25 +41,18 @@
 <output id="connection">Disconnected</output><p>On the phone, enter a command by voice or text, then press Send to PC. The PC must review it. Only task status is shared back. Stop disconnects both ends.</p>
 </dialog>
 <dialog id="laptopGuide"><button class="close">Close</button>
-<h2>Vaaniqora · Desktop</h2><p>For the native macOS menu bar, open the source package and follow the Mac panel guide. On Windows or Linux, launch Sessions for single-app control.</p><p>Talk or type with the Freefall engine. Preview first, then confirm live control in your terminal. Windows and macOS preview.</p><p><a href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip">Download source ZIP ↓</a> · <a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/SESSIONS.md">Install and run ↗</a></p><h3>Classic edition · 0.9</h3>
+<h2>Vaaniqora · Desktop</h2><p>For the native macOS menu bar, open the source package and follow the Mac panel guide. On Windows or Linux, launch Sessions for single-app control.</p><p>Talk or type with the Freefall engine. Preview first, then confirm live control in your terminal. Windows and macOS preview.</p><p><a href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip">Download source ZIP ↓</a> · <a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/SESSIONS.md">Install and run ↗</a></p><h3>Set up on Windows 11</h3>
+<ol><li>Install Python 3.12 and Ollama. Run <code>ollama pull qwen2.5vl:3b</code>.</li>
+<li>Extract the source ZIP. Run <code>Vaaniqora.cmd</code>. Choose 3 for Whisper and 4 for diagnostics.</li>
+<li>Choose voice (1), text (2), a queue (5) or a WAV preview (6). Press Enter for the default planner, local checks and turn limit.</li>
+<li>Start with <code>preview</code>. Live input needs confirmation. Press Escape twice to take over.</li></ol>
 <div class="release"><small>WINDOWS 11 &nbsp; / &nbsp; LOCAL AI</small><h3>Try a command in your language</h3>
 <p>Choose a phrase to see the desktop steps. This example stays in the browser.</p>
 <div id="phrases"><button>English</button><button lang="te">తెలుగు</button><button lang="hi">हिन्दी</button></div>
 <output id="example" aria-live="polite"></output><div id="previewSteps">1 &nbsp; Point to Help &nbsp; → &nbsp; 2 &nbsp; Click Next</div>
-<a href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip">Download desktop ZIP ↓</a></div>
-<p>See the floating panel type, find a button and check the result in a disposable Linux desktop.</p>
-<video id="desktopMovie" controls playsinline preload="none" src="laptop.mp4"></video>
-<h3>Choose your Windows 11 setup</h3>
-<p><a class="primary" href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Setup-0.9.zip">Get Windows installer</a></p>
-<p>Extract the installer ZIP and review VaaniOrbit-Setup.exe. This unsigned installer unpacks the desktop files under Local AppData and asks before starting setup. Use the desktop ZIP below if you prefer to inspect the scripts first. Keep Windows security protections enabled.</p>
-<h3>Manual installation</h3>
-<ol><li>Extract the desktop ZIP. Keep all files together.</li>
-<li>Review and run <strong>Install-AI.cmd</strong>. Allow several GB for Whisper, Qwen3 and Qwen vision. Wait for the checks, then choose Practice.</li>
-<li>Click Pin in 4s and focus the empty field in the practice window. Preview the steps.</li>
-<li>Run the approved plan. Focus that field again within four seconds. Leave the mouse still. Press Esc to stop.</li></ol>
-<p>Control runs locally on your laptop. The website cannot access your desktop apps. Reopen with Start-Live.cmd. Turn on Whisper and say “point practice”. Review the preview. Use AI plan for a text goal or Guide for one screen image.</p>
-<a class="primary" href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Desktop-0.9.1.zip">Desktop package</a>
-<a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/LIVE.md">Full guide ↗</a></dialog>
+</div>
+<p>Practice recording · Linux desktop with a disposable document</p>
+<video id="desktopMovie" controls playsinline preload="none" src="laptop.mp4"></video></dialog>
 <dialog id="demo"><button class="close">Close</button><h2>Desktop practice session</h2><video controls playsinline preload="none" id="film" src="laptop.mp4"></video><p>Recorded in a practice desktop. Native input requires local installation.</p></dialog>
 <script src="web.js"></script></body></html>
 
