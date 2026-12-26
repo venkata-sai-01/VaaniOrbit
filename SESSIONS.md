@@ -1,3 +1,15 @@
+# Native Mac panel
+
+The source ZIP now includes an adaptation of the Freefall Swift menu bar app. Use a Mac with Apple silicon, macOS 14 or later, Swift 6 with the macOS SDK and Python 3.12. Extract into a fresh folder and open Terminal there. Review the scripts first. This local build uses ad hoc signing.
+
+```sh
+chmod +x app/scripts/bundle.sh
+FREEFALL_SIGNING=adhoc sh scripts/install.sh
+open app/build/Freefall.app
+```
+
+The bundle keeps its internal filename. Look for **Vaaniqora** in the panel. Pick your provider and speech settings. Start in Dry-run on a disposable document. Background binds to a single app. Drive can move the pointer and type across applications. Grant permissions only when needed and use the Stop control to interrupt. Cloud providers may process screen and voice data. This build uses a separate Vaaniqora brain path and disables upstream update checks for its bundle ID. Some engine labels, resources and configuration still use Freefall names. Avoid running both distributions together. This is source for a local build, without a notarized installer.
+
 # Vaaniqora · Full desktop preview
 
 1. Download and extract the [source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip). Use Python 3.12 and a fresh directory. Install and start Ollama, then run `ollama pull qwen2.5vl:3b`. Downloads require internet and several GB.

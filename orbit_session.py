@@ -98,10 +98,22 @@ def interface():
     root=tk.Tk()
     root.title('Vaaniqora • Sessions')
     root.attributes('-topmost',True)
-    root.configure(bg='#102f34')
+    root.configure(bg='#1e1f25')
+    look=ttk.Style(root)
+    look.theme_use('clam')
+    look.configure('.',background='#1e1f25',foreground='#f7f7fc',font=('Arial',10))
+    look.configure('TButton',padding=7,background='#303139',borderwidth=0)
+    look.map('TButton',background=[('active','#464854')])
+    look.configure('TEntry',fieldbackground='#15161b',foreground='white',padding=9,insertcolor='white')
+    look.configure('TCombobox',foreground='#15161b',padding=5)
+    look.map('TCombobox',fieldbackground=[('readonly','#fafafa')],foreground=[('readonly','#15161b')])
     frame=ttk.Frame(root,padding=16)
     frame.pack(fill='both',expand=True,padx=4,pady=4)
-    ttk.Label(frame,text='Vaaniqora   /   Sessions',font=('Arial',16,'bold')).pack(anchor='w')
+    header=ttk.Frame(frame)
+    header.pack(fill='x')
+    status=tk.StringVar(value='● Waiting for you')
+    ttk.Label(header,text='◈  Vaaniqora',font=('Arial',14,'bold')).pack(side='left')
+    ttk.Label(header,textvariable=status,foreground='#ffa16d').pack(side='right')
     ttk.Label(frame,text='One app  ·  Local planning  ·  Esc to stop here').pack(anchor='w',pady=6)
     target=tk.StringVar(value='notepad' if WINDOWS else 'gedit')
     task=tk.StringVar(value='Show me where to find the File menu')
@@ -110,16 +122,24 @@ def interface():
     for title,var in [('Application name',target),('Instruction',task)]:
         ttk.Label(frame,text=title).pack(anchor='w',pady=(8,2))
         ttk.Entry(frame,textvariable=var,width=46).pack(fill='x')
+    modes=ttk.Frame(frame)
+    modes.pack(fill='x',pady=(12,0))
+    for val,label in [('dry-run','Dry-run'),('background','Background'),('guide','Guide')]:
+        tk.Radiobutton(modes,text=label,value=val,variable=mode,indicatoron=False,
+            background='#14151b',selectcolor='#813519',foreground='white',activebackground='#444652',
+            activeforeground='white',borderwidth=0,pady=7).pack(side='left',expand=True,fill='x')
     bar=ttk.Frame(frame)
     bar.pack(fill='x',pady=10)
-    for var,values in [(mode,['guide','dry-run','background']),(lang,['en','te','hi'])]:
+    for var,values in [(lang,['en','te','hi'])]:
         ttk.Combobox(bar,textvariable=var,values=values,state='readonly',width=12).pack(side='left')
-    history=tk.Text(frame,height=12,width=46,wrap='word',bg='#102f34',fg='#adf7dc',padx=10,pady=10,state='disabled')
+    ttk.Label(frame,text='Now',foreground='#bbbcc8').pack(anchor='w',pady=5)
+    history=tk.Text(frame,height=9,width=46,wrap='word',bg='#15161b',relief='flat',fg='#f5f6fb',padx=10,pady=10,state='disabled')
     history.pack(fill='both',expand=True)
     events=queue.Queue()
     busy=False
     cancel=threading.Event()
     def log(text):
+        if text=='Speak now':status.set('● Listening')
         history.configure(state='normal')
         history.insert('end',text+'\n')
         history.see('end')
@@ -142,6 +162,7 @@ def interface():
             detail='May click and type in this app.' if kind=='background' else 'No input will be sent.'
             if not messagebox.askokcancel('Review session',f'{kind} · {app}\n{goal}\n\nShare this app with local Ollama? {detail} Avoid sensitive windows.'):
                 return
+        status.set('● '+kind.title())
         busy=True
         cancel.clear()
         log('Starting '+kind)
@@ -170,7 +191,9 @@ def interface():
         nonlocal busy
         while not events.empty():
             event,text=events.get()
-            if event=='done':busy=False
+            if event=='done':
+                busy=False
+                status.set('● Waiting for you')
             elif event=='voice':
                 if not cancel.is_set():
                     task.set(text)
@@ -187,6 +210,7 @@ def interface():
     ttk.Button(foot,text='Practice demo',command=lambda:start('demo')).pack(side='left')
     ttk.Button(foot,text='Review & start',command=lambda:start(mode.get())).pack(side='left')
     tk.Button(foot,text='■ Stop',command=stop,bg='#ad2842',fg='white').pack(side='right')
+    root.bind('<Control-space>',lambda _:start('voice'))
     root.bind('<Escape>',stop)
     root.protocol('WM_DELETE_WINDOW',close)
     log('Try Practice demo first. It uses simulated input and a scripted model.')

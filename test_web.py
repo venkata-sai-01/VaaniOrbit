@@ -22,6 +22,8 @@ with sync_playwright() as p:
     show('#preview')
     page.wait_for_timeout(1600)
     show('#run')
+    assert page.input_value('#note')=='' and not page.inner_text('#result')
+    show('#run')
     show('#pause',550)
     expect(page.locator('#result')).to_contain_text('Potential match')
     page.wait_for_timeout(2000)
@@ -41,6 +43,8 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.fill('#cmd','note first then note second')
     page.click('#preview')
+    page.click('#run')
+    assert page.input_value('#note')==''
     page.click('#run')
     page.keyboard.press('Escape')
     page.wait_for_timeout(2550)
@@ -80,9 +84,12 @@ with sync_playwright() as p:
     pc.click('#inspect')
     assert not pc.input_value('#note')
     pc.click('#run')
+    assert not pc.input_value('#note')
+    pc.click('#run')
     expect(phone.locator('#remote')).to_contain_text('Completed')
     assert pc.input_value('#note')=='Sent for review'
     pc.click('#halt')
     expect(phone.locator('#relay')).to_be_hidden(timeout=12000)
     browser.close()
     print('WebRTC proposal, review, status and disconnection passed')
+

@@ -1,30 +1,23 @@
 'use strict';
 const $=id=>document.getElementById(id), all=s=>document.querySelectorAll(s);
 let steps=[],cursor=0,timer,paused=false,running=false,rec=null,stream,tick,reminder,last='',level=0;
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
-function orb(t){
-  ctx.clearRect(0,0,580,580);
-  ctx.save();ctx.translate(290,290);
-  const R=207+8*Math.sin(t/670)+level*18;
-  ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.clip();
-  const sky=ctx.createLinearGradient(0,-210,30,220);
-  ['#f9feff','#b7ecff','#5bb6ff','#164dee','#0b1742'].forEach((c,i)=>sky.addColorStop(i/4,c));
-  ctx.fillStyle=sky;ctx.fillRect(-250,-250,500,500);
-  for(let j=0;j<60;j++){
-    ctx.beginPath();
-    for(let x=-225;x<=225;x+=5){
-      let y=-64+j*3+Math.sin(x/84+t/1350+j/30)*50+Math.sin(x/53-j/26-t/1200)*31;
-      ctx.lineTo(x,y)
-    }
-    ctx.strokeStyle='rgba(255,255,255,'+(.13+.22*Math.sin(j/8)**2)+')';ctx.lineWidth=2;ctx.stroke()
-  }
-  const glow=ctx.createRadialGradient(-48,-130,4,-30,-50,268);
-  glow.addColorStop(0,'#ffffffb0');glow.addColorStop(.63,'#ffffff00');glow.addColorStop(1,'#000a45aa');
-  ctx.fillStyle=glow;ctx.fillRect(-250,-250,500,500);ctx.restore();
-  level*=.94;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(orb)
+let browserMode=false;
+function selectMode(enabled){
+  if(running)return;
+  browserMode=enabled;
+  $('dry').setAttribute('aria-pressed',String(!enabled));
+  $('browserMode').setAttribute('aria-pressed',String(enabled));
+  $('run').textContent=enabled?'Run plan':'Review in Browser mode';
+  tell(enabled?'Review the plan, then run it in this browser.':'Preview only. No actions will run.');
 }
-orb(0);
+$('dry').onclick=()=>selectMode(false);
+$('browserMode').onclick=()=>selectMode(true);
+$('drive').onclick=()=>$('laptopGuide').showModal();
+addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.code==='Space'&&!e.repeat&&!document.querySelector('dialog[open]')){
+    e.preventDefault();$('mic').click()
+  }
+});
 function tell(msg){$('state').textContent=msg}
 function speak(text){
   if(!window.speechSynthesis)return tell('Speech output unavailable.');
@@ -43,7 +36,7 @@ function cancel(){
   tracking=false;
   clearTimeout(timer);running=paused=false;steps=[];cursor=0;$('plan').hidden=true;
   $('pause').disabled=true;$('pause').textContent='Ⅱ Pause';$('run').disabled=false;
-  $('title').textContent='What’s on your mind?'
+  $('title').textContent='Waiting for you'
 }
 let stopId=0;
 function stop(){
@@ -98,7 +91,7 @@ function parse(raw){
 function draw(){
   $('steps').replaceChildren();
   steps.forEach(([action,arg],i)=>{
-    const li=document.createElement('li');li.textContent=(i<cursor?'✓ ':'')+action+(arg?' · '+arg:'');$('steps').append(li)
+    const li=document.createElement('li');li.className=i<cursor?'done':i===cursor?'current':'';li.textContent=(i<cursor?'✓ ':'')+action+(arg?' · '+arg:'');$('steps').append(li)
   });
   $('plan').hidden=false
 }
@@ -108,7 +101,7 @@ function preview(raw){
     steps=parse(raw);
     if(steps.some(([a])=>a==='Web search')&&steps.length>1)throw Error('Review searches one at a time.');
     if(steps.some(([a])=>a.includes('listing')||a.includes('application')))tab('jobs');
-    draw();$('title').textContent='Review your plan';tell('Check the steps before running.');$('run').textContent='Run plan';
+    draw();$('title').textContent='Review your plan';selectMode(browserMode);
     if(innerWidth<=900)$('plan').scrollIntoView({block:'center'})
   }catch(e){cancel();tell(e.message)}
 }
@@ -149,6 +142,7 @@ function next(){
 }
 $('run').onclick=()=>{
   if(!steps.length||running)return;
+  if(!browserMode){selectMode(true);return}
   running=true;$('run').disabled=true;$('pause').disabled=false;$('title').textContent='Working on it…';next()
 };
 $('pause').onclick=()=>{
@@ -167,7 +161,7 @@ $('remind').onclick=()=>{
 };
 $('save').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('note').value],{type:'text/plain'}));
-  a.download='VaaniOrbit-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  a.download='Vaaniqora-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 $('read').onclick=()=>speak($('note').value);
 $('share').onclick=async()=>{
@@ -327,3 +321,4 @@ function exampleAt(index){
 }
 languages.forEach((button,i)=>button.onclick=()=>exampleAt(i));
 exampleAt(0);
+

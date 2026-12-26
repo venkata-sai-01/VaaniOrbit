@@ -1,12 +1,23 @@
-# Vaaniqora · Voice and screen control
+![Vaaniqora desktop companion, a three-dimensional orange knot beside the command box](cover.svg)
 
-[Website](https://vaaniorbit.vercel.app) · [Source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) · [Setup](SESSIONS.md) · [Builds](https://github.com/venkata-sai-01/Vaaniqora/actions)
+# Vaaniqora
 
-**Full desktop preview** · Windows and macOS. Run the upstream Freefall Python loop with a local Ollama vision model, voice activity detection, Whisper speech recognition and interactive live consent. Preview first. Double Escape stops live control.
+[**Try the browser workspace**](https://vaaniqora.vercel.app) · [**Download desktop source**](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) · [Setup](SESSIONS.md) · [Builds](https://github.com/venkata-sai-01/Vaaniqora/actions)
 
-**One application** · Windows and Linux X11. Choose a target and use guide, dry-run or background mode. The practice demo uses simulated windows.
+Speak or type a task, review the steps and stop when you want to take over. Start with a blank document and ask **“Show me the File menu.”**
 
-Vaaniqora is an independent distribution based on [Freefall 0.3.1 source](https://github.com/walidboulanouar/freefall/tree/a85dec96ac00fbbd59b36a1f308a3b57c9a1c16a). The archive includes its MIT license, Python engine, protocol, Rust clients and tests. The upstream Swift app, updater and release infrastructure are separate. Existing VaaniOrbit package names remain for compatibility. The browser playground does not control your OS.
+| Edition | How to start | Controls |
+| --- | --- | --- |
+| Browser | [Open workspace](https://vaaniqora.vercel.app) | Dry-run, Browser, pause, stop and phone pairing. Drive opens setup. |
+| macOS | [Build the Swift menu bar app](SESSIONS.md#native-mac-panel) | Freefall popover, voice, overlays, Dry-run, Background and Drive |
+| Windows 11 | Extract the ZIP and run `Vaaniqora.cmd` | Full desktop CLI with preview and explicit live approval |
+| Windows and Linux X11 | [Sessions](SESSIONS.md#vaaniqora-sessions--windows-and-linux-preview) | Floating panel with Dry-run, Background, Guide and a simulated demo |
+
+**Testing.** The browser and desktop clients have separate checks. A passing build does not measure microphone accuracy, guarantee a correct model response or verify permissions on your hardware.
+
+**Contribute.** [Report a reproducible issue](https://github.com/venkata-sai-01/Vaaniqora/issues/new) with your OS, mode, expected result and observed behavior. Remove private data before sharing logs. Voice tests in Telugu, Hindi and English are especially useful.
+
+Vaaniqora adapts [Freefall](https://github.com/walidboulanouar/freefall/tree/a85dec96ac00fbbd59b36a1f308a3b57c9a1c16a) under its MIT license, included in the desktop ZIP. This independent build retains compatibility names for older packages. Install updates from this repository.
 
 ## Other editions
 
@@ -195,3 +206,4 @@ For opt-in local history, start `python orbit.py --history`. This stores up to 1
 [Workflow runs](https://github.com/venkata-sai-01/Vaaniqora/actions) · [Beginner tasks](https://github.com/venkata-sai-01/Vaaniqora/issues) · [Testing guide](CONTRIBUTING.md)
 
 VaaniOrbit was formerly VoicePilot. Files with that name and older desktop packages are historical builds. Use the downloads at the top for the current version. Please report the platform, speech language, a fictional example, expected outcome and actual result. Never include private recordings or screens.
+

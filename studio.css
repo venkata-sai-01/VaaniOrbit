@@ -52,3 +52,40 @@ dialog{width:min(480px,95vw);color:inherit}dialog::backdrop{background:#0c1c33a8
 #example{display:block;margin:14px 0 6px;font-size:17px;min-height:48px}
 #previewSteps{color:#a5d7ff;font-size:14px;margin-bottom:17px}
 .release a{color:white;font-weight:650;text-decoration:underline}
+
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 30% 43%,#48271f,transparent 48%),#101115;color:#f7f7fa;font-size:14px;min-height:100vh}
+main{max-width:1160px;grid-template-columns:1fr 1fr;gap:32px;min-height:calc(100vh - 170px)}
+header,footer{max-width:1160px}
+.stage,aside,dialog{background:#1f2026;border:1px solid #383940;box-shadow:0 24px 65px #0005;border-radius:22px;text-align:left;padding:22px}
+.stage strong,h2{font-size:18px;gap:7px}
+.stage .tag{margin:0;background:none;border:0;color:#c4c6ce;padding:0}
+.tag b{background:#ffb54e}
+#orb{width:clamp(120px,22vh,216px);filter:drop-shadow(0 9px 18px #ff58292b)}
+#orb img{width:100%;animation:float 6s ease-in-out infinite}
+.stage:has(#plan:not([hidden])) #orb{display:none}
+@keyframes float{50%{transform:translateY(-5px) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#orb img{animation:none}}
+#dock,.tabs,#modes,#plan,input:not([type=checkbox]),textarea,select,#quick button,#movie,.controls{background:#15161b;border:1px solid #303139;border-radius:12px}
+#dock{padding:7px;gap:6px;margin:15px 0 10px}
+#dock input{font-size:14px;padding:4px}
+#mic,#preview{width:34px;height:34px;background:#27282e;color:#ff8651}
+#mic{border:1px solid #ff7740;background:none}
+#mic.live,.primary{background:#ff8753;color:#181319}
+#mic svg{width:18px}
+#modes{display:flex;padding:3px}
+#modes button{flex:1;padding:6px 2px}
+button,a,select{border-radius:9px}
+button:hover,a:hover,.file:hover,#quick button:hover,select:hover,.tabs .active,#modes [aria-pressed=true]{background:#33343c;color:white}
+.primary:hover,#preview:hover{background:#ffaf84;color:#111}
+p,small,footer,.tabs button,#state{color:#b4b6c3}
+#state{font-size:13px;margin:8px 0 14px}
+#plan{padding:15px;margin:10px 0}
+#steps li{padding:6px 0;color:#979aa8}#steps .current{color:#ffb878}#steps .done{color:#b2dfbe}
+#quick button{font-size:12px;padding:7px}
+.controls{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center}
+#halt{background:#362329;color:#ff9096}
+.file,#sample,#remote,dialog a:not(.primary),footer a{color:#ffab82}
+small{text-align:center;margin-bottom:0}
+@media(max-width:900px){.stage{margin-bottom:18px}main{min-height:0}}
+@media(max-width:480px){.stage,aside{padding:14px}.stage strong{font-size:16px}.stage .tag{font-size:11px}.controls button,.controls select{font-size:12px;padding:8px}.tabs button{padding:6px}}
