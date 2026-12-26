@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 import re
+import asyncio
 import wave
 import tempfile
 
@@ -16,7 +17,12 @@ def profile(planner, checker, turns):
         raise ValueError("Choose 1 to 20 turns.")
     return planner,checker,str(int(turns))
 
-def command(kind,task,live,config,runs,language="auto",planner=DEFAULT,checker="local",turns=None,recording=None):
+def speech(spec):
+    if spec in ('whisper:small','whisper:turbo','deepseek:asr') or re.fullmatch(r'(openai|gemini):[a-zA-Z0-9_.-]{1,100}',spec):
+        return spec
+    raise ValueError('Choose a supported transcription model.')
+
+def command(kind,task,live,config,runs,language="auto",planner=DEFAULT,checker="local",turns=None,recording=None,stt="whisper:small"):
     planner,checker,limit=profile(planner,checker,turns or ("10" if live else "6"))
     if kind not in ('voice','text') or (kind=='text' and not task.strip()):
         raise ValueError('Choose voice or supply a task.')
@@ -32,7 +38,7 @@ def command(kind,task,live,config,runs,language="auto",planner=DEFAULT,checker="
     if kind=='voice':
         if language not in ('auto','en','hi','te'):
             raise ValueError('Unsupported language')
-        return args+([] if recording is not None else ['--voice'])+['--stt','whisper:small','--stt-language',language]
+        return args+([] if recording is not None else ['--voice'])+['--stt',speech(stt),'--stt-language',language]
     tasks=[line.strip() for line in task.splitlines() if line.strip()]
     if not 1<=len(tasks)<=5:
         raise ValueError('Enter up to five tasks.')
@@ -44,7 +50,19 @@ def main():
     from freefall.cli import main as run
     print('Vaaniqora / Full desktop · Freefall engine')
     print('Close sensitive windows. This mode observes the whole desktop. Use a clean local configuration.')
-    choice=input('[1] Voice  [2] Type  [3] Install local Whisper  [4] Doctor  [5] Task queue  [6] Preview WAV  [Enter] Exit > ').strip()
+    choice=input('[1] Voice  [2] Type  [3] Install local Whisper  [4] Doctor  [5] Task queue  [6] Preview WAV  [7] Gemini Live coach  [8] Windows panel  [Enter] Exit > ').strip()
+    if choice=='7':
+        from live_coach import coach
+        try:
+            return asyncio.run(coach())
+        except KeyboardInterrupt:
+            return 0
+        except Exception as exc:
+            print('Coach stopped.',type(exc).__name__,'Check the key, model availability, microphone and network.')
+            return 1
+    if choice=='8' and sys.platform=='win32':
+        from windows_panel import panel
+        return panel(run)
     if choice=='3':
         return run(['speech-model','install','whisper:small'])
     if choice=='4':
@@ -53,9 +71,15 @@ def main():
         return 0
     kind='voice' if choice in ('1','6') else 'text'
     language='auto'
+    stt='whisper:small'
+    interval='1.0'
     recording=input('WAV path > ').strip().strip(chr(34)) if choice=='6' else None
     task=''
     if kind=='voice':
+        stt=speech(input('Speech model [whisper:small, whisper:turbo, deepseek:asr, openai:model or gemini:model] > ').strip() or stt)
+        interval=input('Partial transcript interval in seconds [0.5, 1 or 2] > ').strip() or '1'
+        if interval not in ('0.5','1','2'):
+            raise ValueError('Invalid interval.')
         language=input('Language en / te / hi or Enter for auto > ').strip().lower() or 'auto'
         if language not in ('en','te','hi','auto'):
             print('Unsupported language. Cancelled.')
@@ -75,8 +99,8 @@ def main():
     checker=input("Decision engine [Enter for local or structured:ollama:model] > ").strip() or "local"
     limit=input("Turns per task [1–20, Enter for default] > ").strip()
     profile(model,checker,limit or '6')
-    if not model.startswith('ollama:'):
-        print("This provider can receive screenshots, task text and action context.",model)
+    if not model.startswith('ollama:') or not stt.startswith('whisper:') or 'cloud' in (model+checker).lower():
+        print('Hosted planning may send screenshots and tasks. Hosted speech sends audio, including partial clips. Charges may apply.',model,stt,checker)
         if input("Type SHARE to continue > ").strip()!="SHARE":
             return 0
     mode='preview' if recording is not None else input('Preview or live control? Enter preview, live or press Enter to cancel > ').strip()
@@ -85,8 +109,8 @@ def main():
     print('Double Escape stops live control. Ctrl+C exits the loop.')
     with tempfile.TemporaryDirectory(prefix='vaaniqora-') as folder:
         config=Path(folder)/'local.toml'
-        config.write_text('',encoding='utf8')
-        return run(command(kind,task,mode=='live',str(config),folder,language,model,checker,limit,recording))
+        config.write_text(f'partial_every_s = {float(interval)}\n',encoding='utf8')
+        return run(command(kind,task,mode=='live',str(config),folder,language,model,checker,limit,recording,stt))
 
 if __name__=='__main__':
     try:

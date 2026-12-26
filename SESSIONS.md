@@ -1,3 +1,23 @@
+# Windows controls
+
+Use the current [desktop source](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip). Install Python 3.12 x64 with Tk and the Python launcher, then Ollama. Run `ollama pull qwen2.5vl:3b`. Extract into a short new folder and open **Vaaniqora.cmd**. Setup needs internet and several GB. Reopen the launcher for each session.
+
+| Option | How to use it |
+| --- | --- |
+| 1 | Microphone with partial transcription. Choose en, hi, te or automatic, then speech model and interval. |
+| 2 | One typed request with a model of your choice. |
+| 3 and 4 | Download Whisper small, then run diagnostics. |
+| 5 | Queue up to five typed requests. |
+| 6 | Test a recorded request in preview. |
+| 7 | Gemini Live guidance. A separate cloud service receives your microphone. Type MIC for audio alone or SCREEN to also send changed primary display images at up to one per second. Ctrl+C ends sharing. No desktop input tools are enabled here. |
+| 8 | Windows panel for local voice or text tasks. The panel closes once you hand off to the console for execution and approval. |
+
+**Voice configuration.** Enter accepts local Whisper small and a one-second partial interval. Other intervals are 0.5 and 2 seconds. For turbo, run `.session-env\Scripts\freefall.exe speech-model install whisper:turbo` after setup. For hosted recognition enter `openai:model`, `gemini:model` or `deepseek:asr` with an available transcription model. Set the matching OPENAI_API_KEY, GEMINI_API_KEY or DEEPSEEK_API_KEY privately in the local environment. Hosted transcription may send multiple audio clips per utterance. Cloud providers can charge for use. Choose a supported live model for your account if the bundled default is unavailable.
+
+**Desktop control.** Full desktop preview can see your screen. Hide private content first. Use a blank editor and try “Show me the File menu.” Review prompts in the console. Live mode can type and click. Press Escape twice to stop or Ctrl+C to exit. Close the app before deleting its extracted folder. Model caches are separate.
+
+**Integrations.** With the full environment installed, use `.session-env\Scripts\freefall.exe mcp` as a local stdio server only with a trusted MCP client. For one-app Windows control use Sessions below, which starts its own Python asyncio WebSocket service on loopback. Full desktop mode runs the Python loop directly.
+
 # Native Mac panel
 
 The source ZIP now includes an adaptation of the Freefall Swift menu bar app. Use a Mac with Apple silicon, macOS 14 or later, Swift 6 with the macOS SDK and Python 3.12. Extract into a fresh folder and open Terminal there. Review the scripts first. This local build uses ad hoc signing.
@@ -26,7 +46,7 @@ Speak or type a task, select a running application, then review the destination 
 
 ## Windows 11
 
-1. Install Python 3.12 x64 with Tcl/Tk and the Python launcher. Download **Sessions-windows-latest** from a successful [workflow run](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/android.yml). Extract the artifact and its inner ZIP to a short directory such as C:\Orbit. The [source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) also works with Rust stable and Visual Studio C++ build tools.
+1. Install Python 3.12 x64 with Tcl/Tk and the Python launcher. Download **Sessions-windows-latest** from a successful [workflow run](https://github.com/venkata-sai-01/Vaaniqora/actions/workflows/windows.yml). Extract the artifact and its inner ZIP to a short directory such as C:\Orbit. The [source ZIP](https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip) also works with Rust stable and Visual Studio C++ build tools.
 2. Review the files, then double-click **Start-Sessions.cmd**. Setup installs Python dependencies in .session-env, builds a missing native client and runs a simulated connection check. It requires internet on first use. The binary is unsigned.
 3. Select **Practice demo**. It runs a scripted model on simulated windows without a microphone, Ollama or actual input.
 4. For real tasks, install Ollama, start it, then run the following once. Allow several GB of disk space.
@@ -47,7 +67,7 @@ Install Python 3.12 with venv and Tk, PortAudio, and an X11 session. Use the Ses
 
 The native client receives the task as a process argument. Avoid secrets. Real sessions send app images, accessible text and task data to local Ollama. Keep the panel and private content outside the target. Dictation captures a single utterance, without continuous voice streaming. Local model responses can be slow or wrong. The demo verifies integration only. Model accuracy and real-device behavior require separate testing.
 
-This independent VaaniOrbit launcher uses the supplied Freefall 0.3.1 MIT Python runtime, protocol and Rust client sources. Freefall contributors retain their copyright. See LICENSE inside the archive. The original internal executable and package names remain for compatibility. The upstream Swift UI, release automation and updater are not used by this launcher. The existing VaaniOrbit macOS launcher, Android and Chrome editions remain separate.
+This independent VaaniOrbit launcher uses the supplied Freefall 0.3.1 MIT Python runtime, protocol and Rust client sources. Freefall contributors retain their copyright. See LICENSE inside the archive. The original internal executable and package names remain for compatibility. The upstream Swift UI, release automation and updater are not used by this launcher. The existing VaaniOrbit macOS launcher and Chrome editions remain separate.
 
 ## Model and voice controls
 

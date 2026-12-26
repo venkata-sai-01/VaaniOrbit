@@ -28,7 +28,7 @@
 <section id="recent" hidden><p>Completed steps in this tab</p><ol id="log"></ol><button id="repeat">Preview last command</button><p>Schedule a one-time reminder while the tab stays open.</p><input type="time" id="at" aria-label="Reminder time"><button id="remind">Remind me to revisit this command</button></section>
 </aside>
 </main>
-<footer><a href="https://github.com/venkata-sai-01/Vaaniqora#desktop">Desktop app ↗</a><a href="https://github.com/venkata-sai-01/Vaaniqora#android">Android app ↗</a><a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/SESSIONS.md">Setup guide ↗</a></footer>
+<footer><a href="https://github.com/venkata-sai-01/Vaaniqora#windows">Windows setup ↗</a><a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/SESSIONS.md">Setup guide ↗</a></footer>
 <dialog id="settings"><button class="close">Close</button><h2>Voice settings</h2><label>Optional wake phrase<input id="wake" maxlength="35" placeholder="Hey Vaaniqora"></label><p>Start the microphone first. Commands must begin with your phrase. Stop always works during recognition.</p><label><input type="checkbox" id="continuous"> Keep listening until stopped or the service ends</label><label><input type="checkbox" id="feedback"> Speak task updates</label><label><input type="checkbox" id="remember"> Remember voice settings on this browser</label><p>Try “గమనిక రేపు చదవాలి”, “खोजो बेंगलुरु” or “note Read an article”. Join English steps with “then”.</p><button class="primary close">Done</button></dialog>
 <dialog id="devices">
 <button class="close">Close</button><h2>Pair two browsers</h2>
@@ -41,11 +41,11 @@
 <output id="connection">Disconnected</output><p>On the phone, enter a command by voice or text, then press Send to PC. The PC must review it. Only task status is shared back. Stop disconnects both ends.</p>
 </dialog>
 <dialog id="laptopGuide"><button class="close">Close</button>
-<h2>Vaaniqora · Desktop</h2><p>For the native macOS menu bar, open the source package and follow the Mac panel guide. On Windows or Linux, launch Sessions for single-app control.</p><p>Talk or type with the Freefall engine. Preview first, then confirm live control in your terminal. Windows and macOS preview.</p><p><a href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip">Download source ZIP ↓</a> · <a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/SESSIONS.md">Install and run ↗</a></p><h3>Set up on Windows 11</h3>
+<h2>Vaaniqora · Windows</h2><p>Open the Windows panel for voice and text tasks, or use Sessions for a single application.</p><p>Talk or type with the Freefall engine. Preview first, then confirm live control in your terminal. Windows and macOS preview.</p><p><a href="https://github.com/venkata-sai-01/Vaaniqora/raw/refs/heads/main/VaaniOrbit-Sessions.zip">Download source ZIP ↓</a> · <a href="https://github.com/venkata-sai-01/Vaaniqora/blob/main/SESSIONS.md">Install and run ↗</a></p><h3>Set up on Windows 11</h3>
 <ol><li>Install Python 3.12 and Ollama. Run <code>ollama pull qwen2.5vl:3b</code>.</li>
 <li>Extract the source ZIP. Run <code>Vaaniqora.cmd</code>. Choose 3 for Whisper and 4 for diagnostics.</li>
-<li>Choose voice (1), text (2), a queue (5) or a WAV preview (6). Press Enter for the default planner, local checks and turn limit.</li>
-<li>Start with <code>preview</code>. Live input needs confirmation. Press Escape twice to take over.</li></ol>
+<li>Choose Windows panel (8), voice (1), text (2), queue (5), WAV preview (6) or Gemini Live coaching (7). Press Enter for the default planner, local checks and turn limit.</li>
+<li>For speech, press Enter for local Whisper and the default interval. Gemini Live requires a separate key and explicit sharing. Start with <code>preview</code>. Live input needs confirmation. Press Escape twice to take over.</li></ol>
 <div class="release"><small>WINDOWS 11 &nbsp; / &nbsp; LOCAL AI</small><h3>Try a command in your language</h3>
 <p>Choose a phrase to see the desktop steps. This example stays in the browser.</p>
 <div id="phrases"><button>English</button><button lang="te">తెలుగు</button><button lang="hi">हिन्दी</button></div>
